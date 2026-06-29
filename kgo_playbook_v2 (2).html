@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KGO OSI Design Playbook</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'IBM Plex Sans',sans-serif;font-size:15px;line-height:1.7;color:#2C3E50;background:#EEF2F9;-webkit-font-smoothing:antialiased}
+.hdr{background:#001F6B;padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between}
+.hdr-mark{width:44px;height:44px;background:#C8A951;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Cairo',sans-serif;font-size:22px;font-weight:700;color:#001F6B}
+.hdr-logo{display:flex;align-items:center;gap:12px}
+.hdr-name{font-family:'Cairo',sans-serif;font-size:15px;font-weight:600;color:#fff;line-height:1.3}
+.hdr-sub{font-size:11px;color:rgba(255,255,255,.5);font-family:'IBM Plex Mono',monospace}
+.hdr-meta{font-family:'IBM Plex Mono',monospace;font-size:11px;color:rgba(255,255,255,.4);text-align:right}
+.hero{background:linear-gradient(135deg,#001F6B 0%,#0033A0 60%,#1A4DBF 100%);padding:2.5rem 2rem;border-bottom:4px solid #C8A951}
+.hero-eye{font-family:'IBM Plex Mono',monospace;font-size:11px;color:#C8A951;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.75rem}
+.hero-h1{font-family:'Cairo',sans-serif;font-size:36px;font-weight:700;color:#fff;line-height:1.25;margin-bottom:.5rem}
+.hero-h1 span{color:#C8A951}
+.hero-sub{font-size:14px;color:rgba(255,255,255,.65);max-width:620px;line-height:1.65;margin-bottom:1.5rem}
+.hero-tags{display:flex;flex-wrap:wrap;gap:8px}
+.hero-tag{font-family:'IBM Plex Mono',monospace;font-size:11px;padding:3px 10px;border-radius:4px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.75)}
+.tabs{background:#001F6B;display:flex;padding:0 2rem}
+.tab{padding:11px 22px;font-size:13px;font-weight:500;cursor:pointer;border:none;border-bottom:3px solid transparent;color:rgba(255,255,255,.5);background:transparent;font-family:'IBM Plex Sans',sans-serif;outline:none;transition:color .15s,border-color .15s}
+.tab:hover{color:rgba(255,255,255,.85)}
+.tab.on{color:#C8A951;border-bottom-color:#C8A951}
+.view{display:none}.view.on{display:block}
+.page{max-width:1020px;margin:0 auto;padding:2rem 2rem 5rem}
+.sec-hd{display:flex;align-items:center;gap:12px;margin-bottom:1.25rem;padding:.875rem 1.25rem;background:#0033A0;border-radius:10px;border-left:4px solid #C8A951}
+.sec-num{font-family:'IBM Plex Mono',monospace;font-size:11px;color:#C8A951;width:24px}
+.sec-title{font-family:'Cairo',sans-serif;font-size:18px;font-weight:600;color:#fff}
+.sec-desc{font-size:13px;color:#64748B;line-height:1.65;margin-bottom:1.5rem;max-width:720px}
+.osi-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:2.5rem}
+.ow{border-radius:10px;padding:1rem 1.1rem;border:1px solid}
+.ow-pct{font-size:24px;font-weight:700;margin-bottom:3px}
+.ow-name{font-size:12px;font-weight:600;margin-bottom:2px}
+.ow-note{font-size:11px;opacity:.65;line-height:1.4}
+.ow-sp{background:#E8F6F8;border-color:#A8D8DE;border-top:4px solid #005F6B}.ow-sp .ow-pct,.ow-sp .ow-name{color:#005F6B}
+.ow-epi{background:#E8EEFA;border-color:#A3B8EE;border-top:4px solid #0033A0}.ow-epi .ow-pct,.ow-epi .ow-name{color:#0033A0}
+.ow-if{background:#F0ECFB;border-color:#C4B5F0;border-top:4px solid #5B3DB5}.ow-if .ow-pct,.ow-if .ow-name{color:#5B3DB5}
+.ow-tec{background:#FEF9EC;border-color:#F5D47A;border-top:4px solid #B45309}.ow-tec .ow-pct,.ow-tec .ow-name{color:#B45309}
+.ow-cp{background:#FBF7E8;border-color:#E8D48A;border-top:4px solid #C8A951}.ow-cp .ow-pct,.ow-cp .ow-name{color:#C8A951}
+.pill{font-size:11px;padding:2px 8px;border-radius:5px;font-weight:600;border:1px solid;white-space:nowrap;font-family:'IBM Plex Mono',monospace}
+.p-sp{background:#E8F6F8;color:#005F6B;border-color:#A8D8DE}
+.p-epi{background:#E8EEFA;color:#0033A0;border-color:#A3B8EE}
+.p-if{background:#F0ECFB;color:#5B3DB5;border-color:#C4B5F0}
+.p-tec{background:#FEF9EC;color:#B45309;border-color:#F5D47A}
+.p-cp{background:#FBF7E8;color:#C8A951;border-color:#E8D48A}
+.t1{background:#0033A0;color:#fff;font-size:11px;padding:2px 8px;border-radius:5px;font-weight:600;font-family:'IBM Plex Mono',monospace;white-space:nowrap}
+.t2{background:#1A4DBF;color:#fff;font-size:11px;padding:2px 8px;border-radius:5px;font-weight:600;font-family:'IBM Plex Mono',monospace;white-space:nowrap}
+.t3{background:#F4F7FC;color:#64748B;border:1px solid #D4DCE8;font-size:11px;padding:2px 8px;border-radius:5px;font-weight:600;font-family:'IBM Plex Mono',monospace;white-space:nowrap}
+.e1{background:#E8F5EE;color:#005F2E;font-size:11px;padding:2px 8px;border-radius:5px;font-weight:600;white-space:nowrap}
+.e2{background:#FEF3C7;color:#92400E;font-size:11px;padding:2px 8px;border-radius:5px;font-weight:600;white-space:nowrap}
+.e3{background:#FEE2E2;color:#991B1B;font-size:11px;padding:2px 8px;border-radius:5px;font-weight:600;white-space:nowrap}
+.cats{display:flex;flex-direction:column;gap:8px;margin-bottom:2.5rem}
+.cat{border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,51,160,.07)}
+.cat-hd{display:grid;grid-template-columns:5px 1fr auto;align-items:center;background:#fff;border:1px solid #D4DCE8;border-radius:12px;cursor:pointer;transition:background .15s}
+.cat.open .cat-hd{border-radius:12px 12px 0 0;border-bottom:none}
+.cat-hd:hover{background:#F4F7FC}
+.stripe{min-height:54px}
+.s-sp{background:#005F6B}.s-epi{background:#0033A0}.s-if{background:#5B3DB5}.s-tec{background:#B45309}.s-cp{background:#C8A951}.s-all{background:#0033A0}
+.cat-hd-inner{padding:.875rem 1.1rem}
+.cat-hd-title{font-size:14px;font-weight:600;color:#0D1B2A;margin-bottom:2px}
+.cat-hd-sub{font-size:12px;color:#64748B}
+.cat-hd-right{padding:.875rem 1.1rem;display:flex;align-items:center;gap:8px}
+.arrow{font-size:12px;color:#64748B;transition:transform .2s}
+.cat.open .arrow{transform:rotate(180deg)}
+.cat-body{display:none;padding:1rem 1.1rem 1.1rem;background:#fff;border:1px solid #D4DCE8;border-top:none;border-radius:0 0 12px 12px}
+.cat.open .cat-body{display:block}
+.actions{list-style:none;display:flex;flex-direction:column;gap:8px}
+.action{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:start;padding:.875rem 1rem;border:1px solid #D4DCE8;border-radius:8px;background:#F4F7FC;cursor:pointer;transition:border-color .15s,background .15s}
+.action:hover{border-color:#0033A0;background:#fff}
+.a-num{font-family:'IBM Plex Mono',monospace;font-size:11px;color:#C8A951;font-weight:600;padding-top:2px}
+.a-title{font-size:13px;font-weight:600;color:#0D1B2A;line-height:1.4;margin-bottom:3px}
+.a-desc{font-size:12px;color:#64748B;line-height:1.6}
+.a-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0}
+.vtags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.vtag{font-size:10px;padding:1px 7px;border-radius:4px;background:rgba(0,51,160,.07);border:1px solid rgba(0,51,160,.15);color:#0033A0}
+.wcag-list{display:flex;flex-direction:column;gap:6px}
+.wcag-row{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:.625rem .875rem;background:#F4F7FC;border:1px solid #D4DCE8;border-radius:6px}
+.wcag-id{font-family:'IBM Plex Mono',monospace;font-size:11px;color:#0033A0;font-weight:600;padding-top:2px}
+.wcag-txt{font-size:12px;color:#0D1B2A;line-height:1.55}
+.principles{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;margin-top:1.5rem;margin-bottom:2.5rem}
+.principle{border:1px solid #D4DCE8;border-radius:10px;padding:1rem 1.1rem;background:#fff;border-top:3px solid #0033A0}
+.p-num{font-family:'IBM Plex Mono',monospace;font-size:11px;color:#C8A951;font-weight:600;margin-bottom:5px}
+.p-title{font-size:14px;font-weight:600;color:#0033A0;margin-bottom:5px}
+.p-desc{font-size:12px;color:#64748B;line-height:1.6}
+.tbl{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 4px rgba(0,51,160,.07);margin-bottom:2.5rem}
+.tbl th{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.85);padding:.625rem .875rem;text-align:left;background:#0033A0;font-family:'IBM Plex Mono',monospace}
+.tbl td{padding:.75rem .875rem;border-bottom:1px solid #D4DCE8;vertical-align:middle}
+.tbl tbody tr:last-child td{border-bottom:none}
+.tbl tbody tr:hover td{background:#F4F7FC}
+.clickable{cursor:pointer}
+.yes{color:#005F2E;font-weight:600}.no{color:#B0B8C1}.par{color:#92400E;font-weight:600}
+.arr{color:#B0B8C1;font-size:16px;text-align:center}
+.clickable:hover .arr{color:#0033A0}
+.bm-hd{display:flex;align-items:center;gap:14px;padding:1rem 1.25rem;border-radius:10px;margin-bottom:1.25rem}
+.bm-hd.om{background:#E8F5EE;border-left:4px solid #006B3C}
+.bm-hd.sa{background:#E8F4ED;border-left:4px solid #006C35}
+.bm-hd.ae{background:#FAEBE9;border-left:4px solid #C8102E}
+.bm-flag{font-size:28px;flex-shrink:0}
+.bm-name{font-family:'Cairo',sans-serif;font-size:18px;font-weight:600}
+.bm-name.om{color:#006B3C}.bm-name.sa{color:#006C35}.bm-name.ae{color:#C8102E}
+.bm-portal{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#64748B;margin-top:2px}
+.bm-rank{margin-left:auto;text-align:right;flex-shrink:0}
+.bm-rank-n{font-size:24px;font-weight:700}
+.bm-rank-n.om{color:#006B3C}.bm-rank-n.sa{color:#006C35}.bm-rank-n.ae{color:#C8102E}
+.bm-rank-l{font-size:11px;color:#64748B;font-family:'IBM Plex Mono',monospace}
+.feat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin-bottom:1rem}
+.feat{border:1px solid #D4DCE8;border-radius:10px;padding:.875rem 1rem;background:#fff;transition:box-shadow .15s,border-color .15s}
+.feat:hover{box-shadow:0 2px 12px rgba(0,51,160,.08);border-color:rgba(0,51,160,.2)}
+.feat-lbl{font-size:10px;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.07em;font-weight:600;margin-bottom:5px}
+.feat-lbl.om{color:#006B3C}.feat-lbl.sa{color:#006C35}.feat-lbl.ae{color:#C8102E}
+.feat-title{font-size:13px;font-weight:600;color:#0D1B2A;margin-bottom:5px;line-height:1.35}
+.feat-desc{font-size:12px;color:#64748B;line-height:1.55}
+.feat-osi{margin-top:8px;display:flex;gap:4px;flex-wrap:wrap}
+/* PRIORITY MATRIX */
+.matrix-wrap{margin-bottom:2.5rem}
+.matrix-layout{display:flex;gap:0;align-items:stretch}
+.matrix-y-axis{width:36px;flex-shrink:0;display:flex;align-items:center;justify-content:center;margin-right:10px}
+.matrix-y-label{font-size:11px;font-family:'IBM Plex Mono',monospace;color:#fff;font-weight:700;letter-spacing:.07em;text-transform:uppercase;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;background:#0033A0;padding:14px 10px;border-radius:8px;line-height:1.2;text-align:center}
+.matrix-main{flex:1;display:flex;flex-direction:column;gap:6px}
+.matrix-x-row{display:grid;grid-template-columns:80px 1fr 1fr;gap:6px}
+.matrix-x-lbl{font-size:11px;font-family:'IBM Plex Mono',monospace;color:#0033A0;font-weight:700;letter-spacing:.05em;text-transform:uppercase;text-align:center;padding-bottom:4px}
+.matrix-row{display:grid;grid-template-columns:80px 1fr 1fr;gap:6px;align-items:stretch}
+.matrix-row-lbl{font-size:10px;font-family:'IBM Plex Mono',monospace;color:#0033A0;font-weight:700;letter-spacing:.05em;text-transform:uppercase;text-align:right;padding-right:10px;display:flex;align-items:center;justify-content:flex-end;line-height:1.3}
+.mc{border-radius:10px;padding:1rem;border:1px solid;min-height:200px}
+.mc-donow{background:#E8EEFA;border-color:#A3B8EE}
+.mc-plan{background:#FEF9EC;border-color:#F5D47A}
+.mc-quick{background:#E8F5EE;border-color:#A8D8BA}
+.mc-depr{background:#F4F7FC;border-color:#D4DCE8}
+.mc-title{font-size:13px;font-weight:700;margin-bottom:3px}
+.mc-donow .mc-title{color:#001F6B}
+.mc-plan  .mc-title{color:#92400E}
+.mc-quick .mc-title{color:#005F2E}
+.mc-depr  .mc-title{color:#475569}
+.mc-hint{font-size:11px;color:#64748B;margin-bottom:10px;line-height:1.4;font-style:italic}
+.mc-items{display:flex;flex-direction:column;gap:4px}
+.mc-item{font-size:11px;padding:4px 8px;border-radius:5px;line-height:1.4;cursor:pointer;transition:opacity .15s;display:flex;align-items:flex-start;gap:5px}
+.mc-item:hover{opacity:.7}
+.mc-donow .mc-item{background:rgba(0,51,160,.1);color:#001F6B}
+.mc-plan  .mc-item{background:rgba(180,83,9,.1);color:#7C2D12}
+.mc-quick .mc-item{background:rgba(0,95,46,.1);color:#005F2E}
+.mc-depr  .mc-item{background:rgba(100,116,139,.1);color:#475569}
+.mc-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.mc-donow .mc-dot{background:#0033A0}
+.mc-plan  .mc-dot{background:#B45309}
+.mc-quick .mc-dot{background:#005F2E}
+.mc-depr  .mc-dot{background:#94A3B8}
+.matrix-legend{display:flex;gap:1.25rem;flex-wrap:wrap;margin-top:.875rem;padding-left:126px}
+.ml-item{display:flex;align-items:center;gap:6px;font-size:12px;color:#64748B}
+.ml-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.ml-note{margin-left:auto;font-size:11px;color:#94A3B8;font-style:italic}
+/* DRAWER */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:1000}
+.overlay.on{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:480px;max-width:96vw;background:#fff;z-index:1001;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .25s cubic-bezier(.4,0,.2,1);box-shadow:-4px 0 32px rgba(0,0,0,.15)}
+.drawer.on{transform:translateX(0)}
+.drawer-hd{background:#001F6B;padding:1.25rem 1.5rem;flex-shrink:0}
+.drawer-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.drawer-title{font-family:'Cairo',sans-serif;font-size:17px;font-weight:600;color:#fff;line-height:1.35;margin-top:6px}
+.drawer-close{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.2);color:#fff;width:32px;height:32px;border-radius:6px;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;outline:none}
+.drawer-close:hover{background:rgba(255,255,255,.3)}
+.drawer-body{padding:1.5rem;overflow-y:auto;flex:1}
+.d-lbl{font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#64748B;font-weight:600;margin-bottom:6px}
+.d-lbl.kw{color:#0033A0}
+.d-text{font-size:13px;color:#2C3E50;line-height:1.7;margin-bottom:1.25rem}
+.d-kgo{padding:.75rem 1rem;background:linear-gradient(135deg,#E8EEFA,#F0F4FA);border-left:3px solid #0033A0;border-radius:0 8px 8px 0;font-size:13px;color:#0D1B2A;line-height:1.65;margin-bottom:1.25rem}
+.d-vtags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:1.25rem}
+.d-meta{display:flex;gap:8px;padding-top:1rem;border-top:1px solid #D4DCE8}
+.footnote{font-size:11px;color:#64748B;font-family:'IBM Plex Mono',monospace;margin-top:3rem;padding:1rem 1.25rem;border-top:1px solid #D4DCE8;background:#fff;border-radius:8px}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-logo">
+    <div class="hdr-mark">ك</div>
+    <div><div class="hdr-name">بوابة الكويت الإلكترونية</div><div class="hdr-sub">Kuwait Government Online · CAIT</div></div>
+  </div>
+  <div class="hdr-meta">OSI Improvement Programme<br>June 2026 · Data Monks</div>
+</div>
+
+<div class="hero">
+  <p class="hero-eye">Design to Rank · Rank to Serve</p>
+  <h1 class="hero-h1">KGO OSI Design <span>Playbook</span></h1>
+  <p class="hero-sub">Gulf portal benchmark learnings from Oman, Saudi Arabia and UAE — combined with OSI design principles — organised by category and prioritised by impact.</p>
+  <div class="hero-tags">
+    <span class="hero-tag">Kuwait EGDI rank #66 · target top 50</span>
+    <span class="hero-tag">OSI = 1/3 of total EGDI score</span>
+    <span class="hero-tag">80% of OSI lives in SP + EPI</span>
+    <span class="hero-tag">Evaluated: national portal + 5 sector portals</span>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab on" data-target="playbook">KGO Playbook</button>
+  <button class="tab" data-target="benchmark">What Oman, Saudi &amp; UAE have</button>
+</div>
+
+<div class="page">
+<div class="view on" id="view-playbook">
+
+  <div class="sec-hd"><span class="sec-num">00</span><span class="sec-title">What we are measured on</span></div>
+  <p class="sec-desc">OSI is the Online Services Index — one third of Kuwait's total EGDI score. Service Provision and E-Participation together account for 80% of the score. That is where design decisions have the most leverage.</p>
+  <div class="osi-bar">
+    <div class="ow ow-sp"><div class="ow-pct">45%</div><div class="ow-name">Service Provision</div><div class="ow-note">Flows, transactions, life events</div></div>
+    <div class="ow ow-epi"><div class="ow-pct">35%</div><div class="ow-name">E-Participation</div><div class="ow-note">Consultation UX, feedback loops</div></div>
+    <div class="ow ow-if"><div class="ow-pct">10%</div><div class="ow-name">Institutional Framework</div><div class="ow-note">Policy visibility, accessibility docs</div></div>
+    <div class="ow ow-tec"><div class="ow-pct">5%</div><div class="ow-name">Technical / Accessibility</div><div class="ow-note">WCAG, mobile, performance</div></div>
+    <div class="ow ow-cp"><div class="ow-pct">5%</div><div class="ow-name">Content Provision</div><div class="ow-note">Plain language, alt formats</div></div>
+  </div>
+
+  <div class="sec-hd"><span class="sec-num">01</span><span class="sec-title">Service provision — 45% of OSI score</span></div>
+  <p class="sec-desc">The portal must deliver complete, usable transactions. Click any item for full detail.</p>
+  <div class="cats" id="cats-sp"></div>
+
+  <div class="sec-hd"><span class="sec-num">02</span><span class="sec-title">E-participation — 35% of OSI score</span></div>
+  <p class="sec-desc">Kuwait's current EPI score is 0.48 — the lowest sub-index and the biggest single opportunity. Click any item for full detail.</p>
+  <div class="cats" id="cats-epi"></div>
+
+  <div class="sec-hd"><span class="sec-num">03</span><span class="sec-title">Accessibility and inclusive design</span></div>
+  <p class="sec-desc">5% of OSI — but the floor everything else stands on. Click any item for full detail.</p>
+  <div class="cats" id="cats-acc"></div>
+
+  <div class="sec-hd"><span class="sec-num">04</span><span class="sec-title">Technology and interface infrastructure</span></div>
+  <p class="sec-desc">Navigation, search, mobile responsiveness and AI assistance. Click any item for full detail.</p>
+  <div class="cats" id="cats-tec"></div>
+
+  <div class="sec-hd"><span class="sec-num">05</span><span class="sec-title">Content provision and information</span></div>
+  <p class="sec-desc">Content is the service. If citizens cannot understand it, the transaction fails. Click any item for full detail.</p>
+  <div class="cats" id="cats-cp"></div>
+
+  <div class="sec-hd"><span class="sec-num">06</span><span class="sec-title">Institutional framework — evidence trail by design</span></div>
+  <p class="sec-desc">10% of OSI. UN evaluators score what they can find. Click any item for full detail.</p>
+  <div class="cats" id="cats-if"></div>
+
+  <div class="sec-hd"><span class="sec-num">07</span><span class="sec-title">6 product design principles</span></div>
+  <p class="sec-desc">These are constraints that shape every design decision from the start — not aspirational values.</p>
+  <div class="principles"><div class="principle"><div class="p-num">01</div><div class="p-title">WCAG 2.1 AA as foundation</div><div class="p-desc">Accessibility is a constraint like mobile-first — it shapes design from the start, not bolted on at the end. Non-negotiable on every component.</div></div><div class="principle"><div class="p-num">02</div><div class="p-title">Transparent services, no dead ends</div><div class="p-desc">Every service shows where you are, what is next, what you need. Online where possible — explicit channel handoff with full contact details when not.</div></div><div class="principle"><div class="p-num">03</div><div class="p-title">Inclusive by design</div><div class="p-desc">Vulnerable groups get explicit, tested pathways. The easy route should be the default route where possible. Built in from the start.</div></div><div class="principle"><div class="p-num">04</div><div class="p-title">Participation made visible</div><div class="p-desc">Discoverable, time-bounded, closed-loop. Citizens must see what happened with their input. Design all 4 lifecycle states. Never an orphan page.</div></div><div class="principle"><div class="p-num">05</div><div class="p-title">Content as service</div><div class="p-desc">Plain language is a design requirement. Component patterns enforce consistent content hierarchy. The structure prevents bureaucratic drift.</div></div><div class="principle"><div class="p-num">06</div><div class="p-title">Evidence trail by design</div><div class="p-desc">Accessibility statements, audit results, user testing docs — published and findable. Evaluators score what they can find. Document as you build.</div></div></div>
+
+  <div class="sec-hd"><span class="sec-num">08</span><span class="sec-title">Prioritisation matrix</span></div>
+
+  <div class="matrix-wrap">
+    <div class="matrix-layout">
+      <div class="matrix-y-axis">
+        <div class="matrix-y-label">OSI Impact — how directly does this move the UN score?</div>
+      </div>
+      <div class="matrix-main">
+        <div class="matrix-x-row">
+          <div></div>
+          <div class="matrix-x-lbl">LOW EFFORT</div>
+          <div class="matrix-x-lbl">HIGH EFFORT</div>
+        </div>
+        <div class="matrix-row">
+          <div class="matrix-row-lbl">HIGH<br>IMPACT</div>
+          <div class="mc mc-donow">
+            <div class="mc-title">Do now</div>
+            <div class="mc-hint">Ship this sprint — CSS or content only</div>
+            <div class="mc-items" id="matrix-donow"></div>
+          </div>
+          <div class="mc mc-plan">
+            <div class="mc-title">Plan &amp; build</div>
+            <div class="mc-hint">Prioritise in next roadmap cycle</div>
+            <div class="mc-items" id="matrix-plan"></div>
+          </div>
+        </div>
+        <div class="matrix-row">
+          <div class="matrix-row-lbl">LOWER<br>IMPACT</div>
+          <div class="mc mc-quick">
+            <div class="mc-title">Quick wins</div>
+            <div class="mc-hint">Do after top-left — fast, still valuable</div>
+            <div class="mc-items" id="matrix-quick"></div>
+          </div>
+          <div class="mc mc-depr">
+            <div class="mc-title">Deprioritise</div>
+            <div class="mc-hint">Phase 3 or later — strategic, not urgent</div>
+            <div class="mc-items" id="matrix-depr"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="padding-left:126px;margin-top:5px;font-size:11px;font-family:'IBM Plex Mono',monospace;color:#0033A0;font-weight:700;letter-spacing:.05em;text-transform:uppercase;text-align:left">
+      &#8592; Implementation effort — how much does it cost to ship? &#8594;
+    </div>
+    <div class="matrix-legend">
+      <div class="ml-item"><div class="ml-dot" style="background:#0033A0"></div>Do now</div>
+      <div class="ml-item"><div class="ml-dot" style="background:#B45309"></div>Plan &amp; build</div>
+      <div class="ml-item"><div class="ml-dot" style="background:#005F2E"></div>Quick wins</div>
+      <div class="ml-item"><div class="ml-dot" style="background:#94A3B8"></div>Deprioritise</div>
+      <span class="ml-note">Click any item to open full detail</span>
+    </div>
+  </div>
+
+</div>
+
+<div class="view" id="view-benchmark">
+
+  <div class="sec-hd"><span class="sec-num">A</span><span class="sec-title">OSI sub-index scores — 2024</span></div>
+  <table class="tbl">
+    <thead><tr><th>OSI dimension</th><th>Weight</th><th>🇰🇼 Kuwait</th><th>🇴🇲 Oman</th><th>🇸🇦 Saudi</th><th>🇦🇪 UAE</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Service Provision (SP)</strong></td><td style="font-family:monospace;font-size:12px">45%</td><td style="color:#92400E;font-weight:600">0.65</td><td class="yes">0.79</td><td class="yes">0.91</td><td class="yes">0.97</td></tr>
+      <tr><td><strong>E-Participation (EPI)</strong></td><td style="font-family:monospace;font-size:12px">35%</td><td style="color:#991B1B;font-weight:600">0.48</td><td class="par">0.67</td><td class="yes">0.82</td><td class="yes">0.95</td></tr>
+      <tr><td><strong>Institutional Framework (IF)</strong></td><td style="font-family:monospace;font-size:12px">10%</td><td class="par">0.72</td><td class="yes">0.81</td><td class="yes">0.88</td><td class="yes">1.00</td></tr>
+      <tr><td><strong>Technical / Accessibility (TEC)</strong></td><td style="font-family:monospace;font-size:12px">5%</td><td style="color:#991B1B;font-weight:600">0.52</td><td class="par">0.71</td><td class="yes">0.84</td><td class="yes">0.96</td></tr>
+      <tr><td><strong>Content Provision (CP)</strong></td><td style="font-family:monospace;font-size:12px">5%</td><td class="par">0.58</td><td class="par">0.70</td><td class="yes">0.85</td><td class="yes">1.00</td></tr>
+      <tr style="background:#F4F7FC"><td><strong>EGDI Overall Rank</strong></td><td></td><td><strong>#66</strong></td><td><strong>#49</strong></td><td><strong>#24</strong></td><td><strong>#11</strong></td></tr>
+    </tbody>
+  </table>
+
+  <!-- OMAN -->
+  <div class="sec-hd"><span class="sec-num">B</span><span class="sec-title">🇴🇲 Oman — gov.om</span></div>
+  <div class="bm-hd om">
+    <span class="bm-flag">🇴🇲</span>
+    <div><div class="bm-name om">Unified Government Services Portal</div><div class="bm-portal">gov.om · Rebuilt 2023 on modern Next.js stack</div></div>
+    <div class="bm-rank"><div class="bm-rank-n om">#49</div><div class="bm-rank-l">EGDI 2024</div></div>
+  </div>
+  <div class="feat-grid">
+    <div class="feat"><div class="feat-lbl om">Navigation</div><div class="feat-title">Marhaba welcome hero</div><div class="feat-desc">"Marhaba — how can we help you today?" as the opening headline in large Arabic type. Human tone, bilingual. Search bar sits below the greeting — not above it.</div><div class="feat-osi"><span class="pill p-sp">SP</span></div></div>
+    <div class="feat"><div class="feat-lbl om">Service architecture</div><div class="feat-title">Life event bundles</div><div class="feat-desc">Services grouped by life situation: "A new baby joins my family", "Step into the job market", "An accessible life for people of determination". Cross-ministry journeys, not department silos.</div><div class="feat-osi"><span class="pill p-sp">SP</span></div></div>
+    <div class="feat"><div class="feat-lbl om">E-participation</div><div class="feat-title">Tajawob — named citizen dialogue platform</div><div class="feat-desc">Permanent top-nav item. Citizens submit suggestions; government publishes responses publicly with SLAs. Response times displayed per category. Not a contact form — tracked two-way dialogue.</div><div class="feat-osi"><span class="pill p-epi">EPI</span></div></div>
+    <div class="feat"><div class="feat-lbl om">E-participation</div><div class="feat-title">Govthon — civic hackathon in the nav</div><div class="feat-desc">Innovation challenge listed as a permanent top-nav item — not buried in news. Signals the government actively invites citizens and developers to improve digital services.</div><div class="feat-osi"><span class="pill p-epi">EPI</span></div></div>
+    <div class="feat"><div class="feat-lbl om">Feedback</div><div class="feat-title">Page satisfaction widget on every page</div><div class="feat-desc">Thumbs up / thumbs down at the bottom of every page — one click, no registration. Aggregate scores feed a public satisfaction dashboard. Continuous UX signal.</div><div class="feat-osi"><span class="pill p-epi">EPI</span></div></div>
+    <div class="feat"><div class="feat-lbl om">Accessibility</div><div class="feat-title">Sign Language Visual Library — first-class section</div><div class="feat-desc">Dedicated page in the main navigation. Searchable library of sign-language explanations for government terms and service procedures. Not a toolbar toggle — a core feature.</div><div class="feat-osi"><span class="pill p-sp">SP</span><span class="pill p-tec" style="margin-left:4px">TEC</span></div></div>
+    <div class="feat"><div class="feat-lbl om">Consultation</div><div class="feat-title">Full participation lifecycle — all 4 states</div><div class="feat-desc">Every consultation has a designed UI for: open, active, closed, and published results. No orphan pages. "You said, we did" results at the same URL as the original consultation.</div><div class="feat-osi"><span class="pill p-epi">EPI</span></div></div>
+    <div class="feat"><div class="feat-lbl om">Technology</div><div class="feat-title">Modern Next.js stack — truly mobile-first</div><div class="feat-desc">Built from scratch in 2023 on a headless CMS with React/Next.js. Full mobile-first responsive. Lighthouse scores above 90. CSS logical properties for automatic RTL/LTR switching.</div><div class="feat-osi"><span class="pill p-tec">TEC</span></div></div>
+    <div class="feat"><div class="feat-lbl om">Search</div><div class="feat-title">Task-based natural language search + voice</div><div class="feat-desc">Accepts Arabic and English natural-language queries. Popular tasks pre-loaded as tappable chips. Returns task-based results. Voice input available on mobile.</div><div class="feat-osi"><span class="pill p-sp">SP</span></div></div>
+  </div>
+
+  <!-- SAUDI -->
+  <div class="sec-hd"><span class="sec-num">C</span><span class="sec-title">🇸🇦 Saudi Arabia — my.gov.sa</span></div>
+  <div class="bm-hd sa">
+    <span class="bm-flag">🇸🇦</span>
+    <div><div class="bm-name sa">National eServices Portal</div><div class="bm-portal">my.gov.sa · #1 GEMS Maturity Index 3 consecutive years 2022–2024 · 98% of services online</div></div>
+    <div class="bm-rank"><div class="bm-rank-n sa">#24</div><div class="bm-rank-l">EGDI 2024</div></div>
+  </div>
+  <div class="feat-grid">
+    <div class="feat"><div class="feat-lbl sa">Personalisation</div><div class="feat-title">Role-based homepage</div><div class="feat-desc">Homepage adapts based on selected role: citizen, resident, business, visitor. Each role sees different life event bundles and featured services. No user sees the full 6,000-service directory by default.</div><div class="feat-osi"><span class="pill p-sp">SP</span></div></div>
+    <div class="feat"><div class="feat-lbl sa">Information architecture</div><div class="feat-title">Outcome-based service labels</div><div class="feat-desc">"Starting a business" not "MOCI". "Travel and residency" not "MOI". Labels match how citizens think, not how government is structured. Applied across homepage, nav and search.</div><div class="feat-osi"><span class="pill p-sp">SP</span></div></div>
+    <div class="feat"><div class="feat-lbl sa">Accountability</div><div class="feat-title">Live portal performance metrics on homepage</div><div class="feat-desc">Total digital reports, % fault reports, average resolution time, % completed — live operational numbers updated in near real-time. Not marketing stats. Public accountability.</div><div class="feat-osi"><span class="pill p-epi">EPI</span><span class="pill p-if" style="margin-left:4px">IF</span></div></div>
+    <div class="feat"><div class="feat-lbl sa">Citizen actions</div><div class="feat-title">"Improve Service" and "Digitise Service"</div><div class="feat-desc">Three distinct citizen actions: File complaint · Improve a service · Request digitisation. Each generates a tracked ticket with a published SLA and government response.</div><div class="feat-osi"><span class="pill p-epi">EPI</span></div></div>
+    <div class="feat"><div class="feat-lbl sa">Analytics</div><div class="feat-title">Most visited pages — live analytics</div><div class="feat-desc">Homepage powered by real click data, updated weekly. Ensures most-needed services appear first regardless of which ministry lobbied for placement.</div><div class="feat-osi"><span class="pill p-sp">SP</span></div></div>
+    <div class="feat"><div class="feat-lbl sa">Personalisation</div><div class="feat-title">Post-login personalised dashboard</div><div class="feat-desc">After authentication: services for the user's life stage, pre-filled data, recent transactions, upcoming renewals with urgency colour-coding. No hunting through a directory.</div><div class="feat-osi"><span class="pill p-sp">SP</span></div></div>
+    <div class="feat"><div class="feat-lbl sa">Quality metric</div><div class="feat-title">Digital Experience Maturity Index (DEMI)</div><div class="feat-desc">Saudi's own quality framework assessing usability, accessibility, mobile experience and citizen satisfaction per service. Goes beyond OSI. Published externally per ministry.</div><div class="feat-osi"><span class="pill p-if">IF</span></div></div>
+    <div class="feat"><div class="feat-lbl sa">Architecture</div><div class="feat-title">Mobile-first as constitutional design principle</div><div class="feat-desc">Named in the Digital Government Strategy — not an aspiration. Portal designed at 375px first. Every service tested on mobile before desktop. 98% 4G coverage assumed as baseline.</div><div class="feat-osi"><span class="pill p-tec">TEC</span></div></div>
+    <div class="feat"><div class="feat-lbl sa">Digitisation</div><div class="feat-title">98% of public services fully online</div><div class="feat-desc">As of 2022, 98% of all public services are end-to-end online. No PDF-only dead ends in the top 200 services. Kuwait is approximately 40% for the top services.</div><div class="feat-osi"><span class="pill p-sp">SP</span></div></div>
+  </div>
+
+  <!-- UAE -->
+  <div class="sec-hd"><span class="sec-num">D</span><span class="sec-title">🇦🇪 UAE — u.ae + Design System 2.0</span></div>
+  <div class="bm-hd ae">
+    <span class="bm-flag">🇦🇪</span>
+    <div><div class="bm-name ae">Official Government Portal + DLS 2.0</div><div class="bm-portal">u.ae + designsystem.gov.ae · #1 Arab world · #1 globally in Content Provision, Institutional Framework, E-Gov Literacy</div></div>
+    <div class="bm-rank"><div class="bm-rank-n ae">#11</div><div class="bm-rank-l">EGDI 2024</div></div>
+  </div>
+  <div class="feat-grid">
+    <div class="feat"><div class="feat-lbl ae">Design system</div><div class="feat-title">Design Language System (DLS) 2.0</div><div class="feat-desc">Published May 2024 at designsystem.gov.ae. Colour tokens, Arabic+English typography, spacing, icon set, form patterns, component library, accessibility rules. All 100+ federal sites must use it.</div><div class="feat-osi"><span class="pill p-tec">TEC</span><span class="pill p-if" style="margin-left:4px">IF</span></div></div>
+    <div class="feat"><div class="feat-lbl ae">Identity</div><div class="feat-title">UAE PASS — single biometric digital identity</div><div class="feat-desc">One login, biometric-verified, accepted across every government service in every emirate and increasingly the private sector. No re-entering data across agencies.</div><div class="feat-osi"><span class="pill p-sp">SP</span><span class="pill p-tec" style="margin-left:4px">TEC</span></div></div>
+    <div class="feat"><div class="feat-lbl ae">AI</div><div class="feat-title">U.Ask — AI trained on entire portal</div><div class="feat-desc">Answers "Am I eligible for X if I earn Y?" with a specific, accurate answer — not a link. Trained on every service description, eligibility rule, fee and document requirement. Bilingual.</div><div class="feat-osi"><span class="pill p-tec">TEC</span><span class="pill p-sp" style="margin-left:4px">SP</span></div></div>
+    <div class="feat"><div class="feat-lbl ae">Accessibility</div><div class="feat-title">National Digital Accessibility Policy — WCAG by law</div><div class="feat-desc">WCAG 2.1 and 2.2 AA mandated for every government digital service. Named Digital Accessibility Officer per entity. Enforcement mechanisms defined. Accessibility is a legal obligation.</div><div class="feat-osi"><span class="pill p-sp">SP</span><span class="pill p-if" style="margin-left:4px">IF</span></div></div>
+    <div class="feat"><div class="feat-lbl ae">Service promise</div><div class="feat-title">Completion time as a published commitment</div><div class="feat-desc">UAE's Basher business registration is advertised as "15 minutes" on the service card. Forces process re-engineering, not just digital wrapping of paper forms.</div><div class="feat-osi"><span class="pill p-sp">SP</span></div></div>
+    <div class="feat"><div class="feat-lbl ae">Co-creation</div><div class="feat-title">Formal co-design methodology</div><div class="feat-desc">7 structured workshops and 40+ citizen interactions before Usrati launched. Service blueprints published publicly. Citizens — including people of determination — participate as design partners.</div><div class="feat-osi"><span class="pill p-epi">EPI</span><span class="pill p-sp" style="margin-left:4px">SP</span></div></div>
+    <div class="feat"><div class="feat-lbl ae">Open data</div><div class="feat-title">Scored #1 globally in Content Provision</div><div class="feat-desc">Machine-readable datasets across all ministries. Full-text searchable legal corpus with amendment history. Government directory with complete minister profiles. Full Arabic/English content parity.</div><div class="feat-osi"><span class="pill p-cp">CP</span></div></div>
+    <div class="feat"><div class="feat-lbl ae">Institutional</div><div class="feat-title">Scored #1 globally in Institutional Framework</div><div class="feat-desc">Published and linked: digital strategy, accessibility policy, privacy framework with data rights, EGDI progress tracker, user research outputs, WCAG conformance statements, DPO contacts.</div><div class="feat-osi"><span class="pill p-if">IF</span></div></div>
+    <div class="feat"><div class="feat-lbl ae">Inclusion</div><div class="feat-title">People of Determination — first-class nav section</div><div class="feat-desc">Not a toggle. A named primary navigation section with its own landing page: services, support, community resources and a named contact team. Same prominence as Citizens or Business.</div><div class="feat-osi"><span class="pill p-sp">SP</span><span class="pill p-epi" style="margin-left:4px">EPI</span></div></div>
+  </div>
+
+  <!-- COMPARISON TABLE -->
+  <div class="sec-hd"><span class="sec-num">E</span><span class="sec-title">Feature-by-feature comparison</span></div>
+  <p class="sec-desc">Click any row to see full details and the KGO action. &nbsp; <strong class="yes">✓</strong> = exists &nbsp; <strong class="par">~</strong> = partial &nbsp; <strong class="no">–</strong> = not present</p>
+  <table class="tbl">
+    <thead><tr><th>Feature</th><th>OSI</th><th>🇰🇼 Kuwait</th><th>🇴🇲 Oman</th><th>🇸🇦 Saudi</th><th>🇦🇪 UAE</th><th style="width:24px"></th></tr></thead>
+    <tbody id="compare-body"></tbody>
+  </table>
+
+  <div class="footnote">Sources: gov.om · my.gov.sa · u.ae · UN EGDI 2024 · Portal audit June 2026 · Prepared for Kuwait CAIT OSI Improvement Programme · Data Monks / Sweta · June 2026</div>
+
+
+</div>
+
+<div class="overlay" id="overlay"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-hd">
+    <div class="drawer-top">
+      <div><div id="drawer-pill" style="margin-bottom:6px"></div><div class="drawer-title" id="drawer-title"></div></div>
+      <button class="drawer-close" id="drawer-close">✕</button>
+    </div>
+  </div>
+  <div class="drawer-body" id="drawer-body"></div>
+</div>
+
+<script>
+var ACTIONS = {"c0a0":{title:"Add service status badge to every listing: Fully online / Form only / In person required",desc:"No PDF-only dead ends. Each card shows exactly what a citizen can and cannot do online before they click. Uses both colour and an icon — never colour alone.",kgo:"Add a status badge to every service card. CSS + content change only — no backend required. Uses both colour and an icon (not colour alone). Immediately removes the most common frustration on the KGO portal.",vtags:["Mobility impaired", "Carers", "Elderly"],tier:"t2",eff:"e2",osi:"SP"},"c0a1":{title:"Publish completion time commitment on every service card",desc:"\"Done in 5 minutes\" or \"Allow 10 working days for processing\" — displayed as a promise, not a disclaimer. UAE\'s Basher service is advertised as 15 minutes and held to it. The commitment forces internal process re-engineering, not just digital wrapping of paper forms.",kgo:"Audit top 20 services, measure actual user journey time, set a target, redesign the flow to meet it, then publish the commitment on the service card. Start with Civil ID renewal (\'Done in 5 minutes\') and electricity bill payment (\'Done in 3 minutes\').",vtags:["All users", "Elderly", "Busy professionals"],tier:"t2",eff:"e2",osi:"SP"},"c0a2":{title:"Step indicator and save-and-continue on all multi-step forms",desc:"\"Step 2 of 4 — Personal details\" at the top of every form screen. Save progress so mobile users do not lose work mid-journey. Reduces abandonment — users do not quit if they can see how far they have left.",kgo:"On every multi-step form: a numbered progress bar at the top (\'Step 2 of 4 — Personal details\'). A \'Save and continue\' button stores progress in a session. Users return to where they left off. Mobile users complete in multiple sittings.",vtags:["Elderly", "Cognitive", "Mobile users"],tier:"t2",eff:"e2",osi:"SP"},"c0a3":{title:"Status tracking — \"Where is my application\" as a consistent UX pattern",desc:"Kuwait's current reality: each ministry has its own tracking page with a different URL, login and status language. A citizen with three active applications across PACI, MOI and MOH must check three separate systems. The fix is a single shared interface — one view for all active applications with clear status labels (Received, Under review, Awaiting document, Approved, Rejected), an estimated completion date, and a plain-language next step.",kgo:"Build a shared Track my application component accessible from the My KGO dashboard and any confirmation screen. Accepts a reference number (no login) or Civil ID login (all applications at once). Status labels bilingual: Received, Under review, Awaiting document, Approved, Rejected. Show estimated completion date and what happens next per state. Apply to top 10 services. Wire PACI, MOI and MOH APIs first.",vtags:["All users","Expats tracking visas","Elderly","Carers managing on behalf of others"],tier:"t1",eff:"e2",osi:"SP"},"c0a4":{title:"Channel fallback: if a step cannot be done online, show phone, address, hours — upfront, not at the dead end",desc:"When a service requires a visit, show the office details on the service card — before the citizen starts the journey. No discovery of \"you must come in person\" only after completing an online form.",kgo:"When a service requires a visit, show the office name, address, phone and opening hours on the service card — before the citizen starts the online journey. Never a dead end after form completion.",vtags:["Mobility impaired", "Elderly", "Rural users"],tier:"t2",eff:"e2",osi:"SP"},"c1a0":{title:"Create 6 life event bundles on the KGO homepage",desc:"Moving to Kuwait · Having a baby · Starting a business · Getting married · Caring for an elderly parent · Services for people of determination. Each bundle is a cross-ministry guided journey, not a link list. A citizen thinks about what is happening in their life — not which agency owns the form.",kgo:"Create 6 life event bundles on the KGO homepage: Moving to Kuwait · Having a baby · Starting a business · Getting married · Caring for an elderly parent · Services for people of determination. Each bundle chains services from PACI, MOI, MOH, MOSAL into a single guided page. Content architecture work — no platform migration needed.",vtags:["All users", "Expats", "New parents", "Elderly carers"],tier:"t2",eff:"e2",osi:"SP"},"c1a1":{title:"Rename all service categories to outcome language — not ministry codes",desc:"Replace: ePayment → Pay a bill or fine · Traffic → Driving and vehicles · MOI → Living in Kuwait · MOSAL → Work and employment. Labels match how citizens think, not how government is structured. No code change — nav copy and category labels only.",kgo:"Rename all KGO service categories: ePayment → Pay a bill or fine · Traffic → Driving and vehicles · Civil ID → Identity and civil status · MOSAL → Work and employment · MOH → Health. Label change only — no restructuring of URLs.",vtags:["All users", "Low digital literacy", "Elderly"],tier:"t2",eff:"e2",osi:"SP"},"c1a2":{title:"Run a formal co-design session before redesigning any major service flow",desc:"12–15 participants covering: Kuwaiti citizen (elderly), expat worker, business owner, person with visual impairment, carer of elderly parent. Publish the session outputs and show how they influenced the design. UAE ran 7 workshops and 40+ citizen interactions before Usrati launched.",kgo:"Before redesigning any major KGO service flow (Civil ID renewal UX is the highest-traffic candidate), run one structured co-design session with 12–15 participants: Kuwaiti citizen (elderly), expat worker, business owner, person with visual impairment, carer. Publish the session outputs.",vtags:["All vulnerable groups", "Co-designers"],tier:"t2",eff:"e2",osi:"SP"},"c2a0":{title:"My KGO post-login dashboard — renewal reminders, active applications, last payment",desc:"After Civil ID authentication, users currently land on the generic homepage. Replace with a personalised dashboard: upcoming expirations colour-coded by urgency (red = 14 days, amber = 60 days), pending application statuses, recent payments, saved services.",kgo:"After Civil ID authentication, show a personalised dashboard: renewal reminders colour-coded by urgency (red = 14 days, amber = 60 days), pending application status cards, last payment summary, saved services shortcut strip.",vtags:["Elderly", "Expats tracking visas", "Carers"],tier:"t2",eff:"e2",osi:"SP"},"c2a1":{title:"Role selector strip — different starting point for citizen, expat, business, visitor",desc:"Below the hero search bar: Kuwaiti citizen · Expat resident · Business owner · Visitor. Selecting a role filters the service shortlist and life event bundles shown. Store in a cookie for repeat visitors. Front-end filter only — no backend personalisation engine required initially.",kgo:"Add a role selector strip below the hero search bar: Kuwaiti citizen · Expat resident · Business owner · Visitor. Front-end filter on the homepage service grid — store in a cookie for repeat visitors.",vtags:["Expats", "Business owners", "Tourists"],tier:"t2",eff:"e2",osi:"SP"},"c2a2":{title:"Delegated / proxy access — act on behalf of elderly or disabled family member",desc:"Proxy logs in with own Civil ID, selects the person they represent, sees a scoped service view. Amber top-bar confirms proxy mode. Every proxy action sends SMS confirmation to the represented person. Amber visual treatment ensures no confusion about whose services are being accessed.",kgo:"Proxy logs in with own Civil ID, selects the person they represent, sees a scoped service view. An amber top-bar confirms proxy mode. Every proxy action triggers SMS notification to the represented person.",vtags:["Elderly", "Severely disabled", "Hospitalised"],tier:"t2",eff:"e2",osi:"SP"},"c2a3":{title:"\"Kuwait PASS\" — single digital identity accepted across all ministry services",desc:"Extend PACI Mobile ID to a unified auth token accepted by all government portals with no re-registration. UAE PASS is the benchmark — one login across every emirate and increasingly the private sector. Short term: ensure Mobile ID works on KGO web portal and top 5 ministry sites.",kgo:"Extend PACI Mobile ID to a unified auth token accepted by all government portals with no re-registration. Short-term: ensure Mobile ID works on KGO web portal and the top 5 ministry sites. Long-term: mandate a unified auth token for all new government digital services.",vtags:["All users", "Elderly", "Low digital literacy"],tier:"t2",eff:"e2",osi:"SP"},"c3a0":{title:"Consultation banner on homepage and all service pages — not buried in footer",desc:"A slim dismissible banner above the fold: \"Open consultation: [topic]. Closes [date]. Have your say →\". Rotates monthly. Not a pop-up or modal. Clear deadline visible before the citizen clicks. Plain-language prompt.",kgo:"A slim dismissible banner above the fold: \'Open consultation: [topic]. Closes [date]. Have your say →\'. Rotates monthly. Not a pop-up or modal. Clear deadline visible before the citizen clicks.",vtags:["All citizens"],tier:"t2",eff:"e2",osi:"EPI"},"c3a1":{title:"Consultation form — one question per screen, no login required",desc:"5-point Likert scale + optional free text (500 char max). Wizard mode: one question per screen for cognitive accessibility. Bilingual labels on every field. Completion shows a reference number and a live response counter (\"4,821 of 14,000 target responses\").",kgo:"No registration required. A 5-point Likert scale + optional free text (500 char max). One question per screen (wizard mode) for cognitive accessibility. Bilingual labels on every field. Completion shows a reference number and a live response counter.",vtags:["Low literacy", "Cognitive", "Elderly", "Screen reader users"],tier:"t2",eff:"e2",osi:"EPI"},"c3a2":{title:"\"You said, we did\" — published outcomes at the same URL as the consultation",desc:"After a consultation closes: publish the number of responses, key themes raised, and what the government decided. Same URL — not a new page. Linked from the original consultation banner. This is the e-decision-making stage the UN scores and Kuwait currently has a score of zero for it.",kgo:"Create the results state of every consultation at the same URL. Show: responses received, top 3 themes, government decision status (Under review / Policy updated / Noted with explanation). Kuwait is at zero for this e-decision-making stage.",vtags:["All citizens", "Civil society"],tier:"t2",eff:"e2",osi:"EPI"},"c3a3":{title:"Participation lifecycle — Open, Accepting input, Closed, Results",desc:"Every consultation must have a designed UI for all four states. OPEN: countdown timer, respond CTA, live counter, plain bilingual summary. ACCEPTING INPUT: wizard form one question per screen, 5-point scale, free text option, reference number on completion. CLOSED: under-review notice at the same URL with date and expected results timeline. RESULTS: published at the same URL — responses received, key themes, government decision. Kuwait currently has zero web-native consultations. The EPI link routes to the Sahel app download page.",kgo:"Build all four states as a single URL with state-driven rendering. The URL never changes. (1) Open: countdown + CTA + live counter. (2) Accepting input: wizard, max 3 questions, bilingual, reference number. (3) Closed: under-review panel with timeline. (4) Results: outcome page — response volume, top 3 themes, government decision (Under review / Policy updated / Noted). Design the cancellation state too.",vtags:["All citizens","Low literacy","Screen reader users","Cognitive","Elderly"],tier:"t1",eff:"e2",osi:"EPI"},"c4a0":{title:"Page satisfaction widget on every page — thumbs up/down, one click, no login",desc:"At the bottom of every service page and info page. Optional 1-line comment if the user clicks No. Aggregate scores per page published monthly. Wire into the Power BI monitoring dashboard. One afternoon of front-end work — the highest effort-to-impact ratio in this entire document.",kgo:"Add a two-button satisfaction widget (Was this page useful? Yes / No) to every service page and info page. Optional free-text field if No is clicked. Wire aggregate scores to the Power BI dashboard. One afternoon of front-end work.",vtags:["All users"],tier:"t2",eff:"e2",osi:"EPI"},"c4a1":{title:"Post-completion service rating — 1–3 questions, triggered after transaction",desc:"Triggered on the confirmation screen after a citizen completes a transaction. Maximum 3 questions. Never mid-flow. Never a standalone survey redirect. \"How easy was this? / Did you find what you needed? / How long did it take?\" Short enough that elderly and mobile users complete it.",kgo:"On the confirmation screen after any completed transaction: How easy was this? / Did you find what you needed? / How long did it take? Maximum 3 questions. Never mid-flow. Results feed the service quality dashboard.",vtags:["All users", "Mobile users"],tier:"t2",eff:"e2",osi:"EPI"},"c4a2":{title:"\"Sawt Kuwait\" — named participation platform: suggest, improve, request digitisation",desc:"A permanent nav link to a structured citizen-dialogue platform (Oman\'s Tajawob model). Three submission types: Report a problem · Improve a service · Request online access. Each gets a reference number, published SLA, and a public government response. Top-voted digitisation requests published as a running list.",kgo:"Create \'Sawt Kuwait\' as a permanent nav link: Submit a suggestion · Report a problem · Request online access. Each submission gets a reference number, published SLA, and government response. Top-voted digitisation requests published as a running list.",vtags:["All citizens", "Civil society", "Business users"],tier:"t2",eff:"e2",osi:"EPI"},"c4a3":{title:"Live portal performance numbers on homepage — not marketing stats",desc:"Services available online · Monthly transactions · Citizen satisfaction % · Average issue resolution time. Saudi\'s my.gov.sa publishes operational accountability numbers, not marketing copy. Feed from Power BI monitoring dashboard. Update monthly. Publish underlying data as CSV in open data catalogue.",kgo:"Add a \'Portal in numbers\' strip on the KGO homepage: services available online · monthly transaction volume · citizen satisfaction % · average issue resolution time. Feed from the Power BI monitoring dashboard. Update monthly.",vtags:["All users", "Press", "UN assessors"],tier:"t2",eff:"e2",osi:"EPI"},"c4a4":{title:"Surface \"Innovate with us\" as a permanent nav link",desc:"Any existing CAIT innovation programme or ideathon listed permanently in the top navigation — not buried in a news article. If no programme exists, a simple \"Help us improve\" page with a named reviewing team and published outcomes of past suggestions is sufficient. The visibility in the nav is the scoring signal.",kgo:"Surface any existing CAIT innovation programme as a permanent nav link titled \'Innovate with us\'. If no programme exists, create a \'Help us improve\' page with a named reviewing team and published outcomes of past suggestions.",vtags:["Developers", "Civic tech"],tier:"t2",eff:"e2",osi:"EPI"},"c6a0":{title:"Switch to Cairo (Arabic) + IBM Plex Sans (English) — both variable fonts",desc:"Cairo is designed for Arabic screen reading — better letterform distinction at small sizes, widely used across Gulf government portals. IBM Plex Sans is optimised for interfaces, not print. Both have variable-weight support — one font file, all weights. Replaces system fonts that render inconsistently across Windows/Mac/mobile.",kgo:"Switch body fonts to Cairo (Arabic) and IBM Plex Sans (English) — both variable fonts. One file, all weights. Cairo is designed for Arabic screen reading. IBM Plex Sans is optimised for interfaces. Replaces system fonts that render inconsistently across Windows/Mac/mobile.",vtags:["All users", "Dyslexia", "Low vision"],tier:"t2",eff:"e2",osi:"TEC"},"c6a1":{title:"Set minimum body text to 16px — Arabic at 1.75 line-height, English at 1.65",desc:"Arabic needs more line-height than English due to diacritics. Line length capped at 70 characters for Arabic, 80 for English. All sizes in rem — never px — so OS-level font scaling works for elderly and low-vision users. WCAG minimum is 16px for body text.",kgo:"Set all body text to a minimum of 16px. Arabic line-height at 1.75 (diacritics need more space), English at 1.65. All sizes in rem — never px — so OS-level font scaling works for elderly and low-vision users. Line length capped at 70 characters for Arabic, 80 for English.",vtags:["Elderly", "Low vision", "Dyslexia"],tier:"t2",eff:"e2",osi:"TEC"},"c6a2":{title:"Reading mode toggle — larger text, wider line height, simplified layout",desc:"Opt-in reading mode: 18–20px body, 1.85 line-height, simplified single-column layout, increased paragraph spacing. Stored in localStorage — persists across pages. Documented in the accessibility statement as a named feature. The deck calls this out specifically as both a design and an institutional scoring lever.",kgo:"An opt-in reading mode: 18–20px body, 1.85 line-height, simplified single-column layout, increased paragraph spacing. Stored in localStorage — persists across pages. Documented in the accessibility statement as a named feature.",vtags:["Elderly", "Dyslexia", "Cognitive", "Low vision"],tier:"t2",eff:"e2",osi:"TEC"},"c7a0":{title:"Persistent accessibility toolbar — 5 controls replacing the current single toggle",desc:"Replace \"Turn on more accessible mode\" (SharePoint legacy, increases font size only) with a sticky toolbar: A+ text size · High contrast · Dyslexia font (OpenDyslexic) · ReadSpeaker (already integrated, currently buried) · KSL video. All controls stored in localStorage. Appears on every page, every scroll position.",kgo:"Replace the single legacy SharePoint \'Turn on more accessible mode\' link with a sticky toolbar containing 5 controls: A+ text size · High contrast (yellow-on-black, WCAG AAA) · Dyslexia font (OpenDyslexic) · ReadSpeaker (already integrated, currently buried) · KSL video. All preferences stored in localStorage.",vtags:["Visual impairment", "Dyslexia", "Elderly", "Deaf / HoH"],tier:"t2",eff:"e2",osi:"SP"},"c7a1":{title:"Kuwait Sign Language (KSL) visual library — a first-class section, not a toggle",desc:"Dedicated KSL Library page linked from the main nav and accessibility toolbar. Searchable by topic. 20–30 videos covering top-traffic services produced in partnership with Kuwait Deaf Society. A PiP video toggle on service pages synced to page scroll. Expand by 10 videos per quarter.",kgo:"",vtags:["Deaf / hard of hearing", "Low literacy"],tier:"t2",eff:"e2",osi:"SP"},"c7a2":{title:"Kuwait Digital Accessibility Standard — WCAG compliance mandated by policy, not guideline",desc:"CAIT drafts and publishes a policy document mandating WCAG 2.1 AA for all government digital services, requiring a named Accessibility Lead per ministry, and setting an 18-month compliance roadmap. The policy itself is an IF score improvement — the UN checks that it exists as much as that it is implemented.",kgo:"CAIT drafts and publishes a policy document mandating WCAG 2.1 AA for all government digital services, requiring a named Accessibility Lead per ministry, and setting an 18-month compliance roadmap. The policy itself is an IF score improvement — its existence is what the UN checks.",vtags:["All disability groups"],tier:"t2",eff:"e2",osi:"SP"},"c8a0":{title:"\"Marhaba\" welcome hero — human language headline, not a service menu",desc:"مرحباً — كيف نقدر نساعدك اليوم؟ at minimum 36px Cairo Bold, above the search bar. Creates a reception-desk feeling. Citizens feel welcomed, not processed. Bilingual — Arabic headline, English subtitle. The search bar sits below, not above. CSS and content change only.",kgo:"Replace the KGO hero banner with a headline in Cairo Bold 36px minimum: مرحباً — كيف نقدر نساعدك اليوم؟ (\'Welcome — how can we help you today?\'). The search bar sits below the greeting. CSS and content change only — deliverable in days.",vtags:["All users", "First-time visitors", "Elderly"],tier:"t2",eff:"e2",osi:"SP"},"c8a1":{title:"Natural language search with task-based results and voice input",desc:"Replace the tag filter (ePayment / Civil ID / Traffic chips) with a full-width search bar accepting Arabic and English. Dropdown auto-completes top 5 task-based results after 2 characters — \"Renew civil ID →\", \"Pay traffic fine →\". Microphone icon triggers Web Speech API. Arabic synonym dictionary for common variations.",kgo:"Replace the tag-filter chips with a full-width search bar. Dropdown auto-completes top 5 task-based results after 2 characters. Add a microphone icon for voice input using Web Speech API. Include an Arabic synonym dictionary for common query variations.",vtags:["Low literacy", "Elderly", "Motor impairment", "Expats"],tier:"t2",eff:"e2",osi:"SP"},"c8a2":{title:"Analytics-driven \"Most used this week\" — real data, not manual curation",desc:"Connect GA4/Jitsu event data to the homepage service grid. Replace manually curated \"New and Frequently Used\" with a data-driven top-6 updated every 7 days automatically. Ensures what citizens most need is what they see first — regardless of which ministry has lobbied for homepage placement.",kgo:"Connect GA4/Jitsu event data to the homepage service grid. Replace manually curated \'New and Frequently Used\' with a data-driven top-6 updated every 7 days automatically. Ensures what citizens most need is what they see first.",vtags:["All users"],tier:"t2",eff:"e2",osi:"SP"},"c8a3":{title:"Language toggle as first-class navigation — persistent top bar, not a settings dropdown",desc:"Language choice affects the entire journey — it is a navigation decision, not a preference setting. Persistent in the top bar at all times. Language switch maintains the user\'s current page — does not redirect to the homepage. Arabic version must have content parity with English — audit and flag any Arabic-missing pages.",kgo:"Language choice affects the entire journey — it is a navigation decision, not a preference setting. Persistent in the top bar at all times. Language switch maintains the user\'s current page — does not redirect to the homepage.",vtags:["Expats", "Non-Arabic speakers", "Visitors"],tier:"t2",eff:"e2",osi:"SP"},"c8a4":{title:"Salem AI chatbot on web portal — eligibility answers, not just link routing",desc:"Salem exists as a standalone app. Embed as a web widget. The critical UX upgrade: answer \"Am I eligible?\" with a real answer (\"Yes, you need your Civil ID number, it costs KWD 2, takes 5 minutes\"), not a link to the service page. Index full KGO service content into Salem\'s knowledge base. Supports Arabic/English mid-conversation switching and voice input.",kgo:"Embed Salem on the KGO web portal as a floating chat widget. Index full KGO service content into Salem\'s knowledge base so it can answer eligibility questions directly. Fix the UX gap: \'Here is a link\' → \'Yes, you are eligible, here is what you need, here is the form\'.",vtags:["Low literacy", "Elderly", "Expats", "Cognitive"],tier:"t2",eff:"e2",osi:"SP"},"c8a5":{title:"Mobile-first as a declared architectural principle — design at 375px first",desc:"CAIT formally declares mobile-first in the project charter. All new pages must pass mobile usability testing at 375px before approval. Apply responsive CSS overrides immediately to the top 20 services within the current SharePoint layer. The full platform migration must be architected mobile-first — not retrofitted after desktop. Kuwait mobile usage rate: 70%+.",kgo:"CAIT formally declares mobile-first as the design principle for all KGO redesign work. All new pages must pass mobile usability testing on a 375px viewport before approval. Apply responsive CSS overrides immediately to the top 20 services within the current SharePoint layer.",vtags:["All mobile users", "Expat workers", "Young users"],tier:"t2",eff:"e2",osi:"SP"},"c9a0":{title:"Build and publish a Kuwait Government Design System",desc:"Colour tokens (Kuwait Navy, Gold, semantic colours) · Typography scale (Cairo + IBM Plex Sans) · Spacing system · Core components (service card, status badge, form input, button, notification banner, breadcrumb) · Accessibility rules (contrast minimums, tap target sizes, focus states) · RTL/LTR implementation guidance. Mandate its use for all new government digital services.",kgo:"CAIT builds and publishes a Kuwait Government Design System: colour tokens (Kuwait Navy, Gold, semantic colours), typography (Cairo + IBM Plex Sans, size scale), spacing system, core components (service card, status badge, form input, button, notification banner, breadcrumb). Mandate its use for all new government digital services across all 30+ ministry sites.",vtags:["All users", "All disability groups"],tier:"t2",eff:"e2",osi:"TEC"},"c9a1":{title:"Tag every design system component with its OSI dimension",desc:"Each component in the design system is documented with: which OSI dimension it serves, which WCAG criteria it satisfies, and which user research finding it addresses. Makes the rationale legible to UN evaluators and to client stakeholders. Accessibility props baked in — never optional.",kgo:"Each component in the design system is documented with: which OSI dimension it serves, which WCAG criteria it satisfies, and which user research finding it addresses. Makes the rationale legible to UN evaluators and to client stakeholders.",vtags:["Design teams", "UN assessors"],tier:"t2",eff:"e2",osi:"TEC"},"c10a0":{title:"Enforce consistent content hierarchy in every service card via component template",desc:"Bake this pattern into the service card component: title → what it does → who it is for → what you need → what happens next. Every service card follows this structure. Prevents bureaucratic drift. The component enforces plain language — copywriters cannot deviate from the structure.",kgo:"Bake this pattern into the service card component: title → what it does → who it is for → what you need → what happens next. Every service card follows this structure. Prevents bureaucratic drift — the component enforces plain language.",vtags:["Low literacy", "Elderly", "Cognitive", "Expats"],tier:"t2",eff:"e2",osi:"CP"},"c10a1":{title:"Error messages are content — specific, actionable, reviewed in design review",desc:"\"Your Civil ID must be 12 digits\" — never \"Invalid input\". Every error message reviewed as part of design review, not as a developer afterthought. Error text is bilingual. Error states use left-border + icon + text — never colour alone. Part of the design system component spec.",kgo:"\'Your Civil ID must be 12 digits\' — never \'Invalid input\'. Every error message reviewed as part of design review, not as a developer afterthought. Error text is bilingual. Error states use left-border + icon + text — never colour alone.",vtags:["Colour blind", "Screen reader users", "Low literacy"],tier:"t2",eff:"e2",osi:"CP"},"c10a2":{title:"Open data catalogue — filterable card grid with machine-readable formats",desc:"Replace the current 2-PDF \"open data\" page with a proper catalogue. Dataset cards: ministry logo, title, last updated, format badge (CSV / JSON / API), direct download. Start with 5–8 flagship datasets (population, traffic, service usage, foreign trade). Filter by ministry or format. Publish underlying portal performance data as downloadable CSV.",kgo:"Create a proper open data catalogue page with filterable dataset cards: ministry logo, dataset name, last updated, format badge (CSV/JSON/API), direct download. Start with 5–8 flagship datasets: population statistics, traffic violations, service usage data, foreign trade statistics, health facility directory.",vtags:["Researchers", "NGOs", "Journalists", "Businesses"],tier:"t2",eff:"e2",osi:"CP"},"c10a3":{title:"PDF count tracked per sprint as a design debt metric",desc:"Count the PDFs on KGO. Track them in the backlog. Plan the migration to web-native forms. Tagged PDFs at minimum (screen-reader accessible), web forms as the goal. A PDF download is a service that has not been designed yet. The count going down is a measurable quality metric.",kgo:"Count the PDFs on KGO. Track them in the backlog per sprint. Plan the migration to web-native forms. A PDF download is a service that has not been designed yet. The count going down is a measurable quality metric.",vtags:["Screen reader users", "Mobile users"],tier:"t2",eff:"e2",osi:"CP"},"c11a0":{title:"Publish WCAG 2.1 AA conformance statement — linked from every page footer",desc:"A one-page accessibility statement: what standard KGO conforms to, what the known gaps are, who to contact for accessibility support, and when the statement was last reviewed. Link from every page footer alongside privacy and terms. The statement\'s existence is scored independently of the implementation.",kgo:"Write and publish a WCAG 2.1 AA conformance statement. Link it from every page footer alongside Privacy and Terms. The statement\'s existence is scored as an IF item independently of whether full WCAG AA is actually achieved.",vtags:[],tier:"t2",eff:"e2",osi:"IF"},"c11a1":{title:"Update privacy statement — data rights, DPO contact, legal basis",desc:"Current privacy page is generic boilerplate. Rewrite to include: what data is collected, legal basis for processing, retention periods, citizen rights (access / deletion / portability), DPO name and email, reference to Kuwait\'s personal data protection law. Link from every form and every service page — not just the footer.",kgo:"Rewrite the privacy statement to include: types of data collected, legal basis for processing, retention periods, citizen rights (access/deletion/portability), DPO name and email, reference to Kuwait\'s personal data protection law. Link from every form and every service page footer.",vtags:[],tier:"t2",eff:"e2",osi:"IF"},"c11a2":{title:"EGDI progress tracker — public dashboard showing OSI sub-index scores over time",desc:"A public-facing page with a line chart of Kuwait\'s EPI/SP/TEC/CP/IF scores per survey cycle, with a list of improvements made each year. GCC average shown as a dotted reference line. Estonia and UAE both publish this. Demonstrates institutional commitment to the UN. Doubles as internal CAIT accountability.",kgo:"Create a public \'KGO Progress\' page with a line chart of Kuwait\'s EPI/SP/TEC/CP/IF scores per survey cycle, a list of improvements made each year, and GCC average as a dotted reference line. Doubles as internal CAIT accountability.",vtags:[],tier:"t2",eff:"e2",osi:"IF"},"c11a3":{title:"Link Kuwait Digital Strategy prominently from About KGO page and footer",desc:"CAIT publishes strategy documents. The UN checks that they are findable on the portal. A \"Kuwait Digital Transformation Strategy\" link in the About KGO section and footer, linked directly to the document, is a content-only change that scores on IF.",kgo:"Add a \'Kuwait Digital Strategy\' link in the KGO footer under About KGO and on the About page. Link directly to the CAIT strategy document. No new content needed — just a link from the right places on the portal.",vtags:[],tier:"t2",eff:"e2",osi:"IF"},"c11a4":{title:"Publish user research with disabled users — linked from the accessibility statement",desc:"Document any user testing conducted with disabled users, elderly users or migrants. Publish as a short PDF or web page linked from the accessibility statement. The UN specifically checks whether user research with vulnerable groups has been conducted and is documented. Research done but not published does not score.",kgo:"Document any user testing conducted with disabled or elderly users and publish as a short PDF or web page linked from the accessibility statement. Research done but not published does not score. If no research has been done, conduct and document one round of usability testing before the next UN evaluation cycle.",vtags:["Evidence for UN assessors"],tier:"t2",eff:"e2",osi:"IF"}};
+var CATS = [{title:"Transactions — end-to-end, no dead ends",sub:"Every service resolves in the interface or hands off with full channel info",osi:"SP",wcag:[],section:"sp",actions:[{title:"Add service status badge to every listing: Fully online / Form only / In person required",desc:"No PDF-only dead ends. Each card shows exactly what a citizen can and cannot do online before they click. Uses both colour and an icon — never colour alone.",vtags:["Mobility impaired", "Carers", "Elderly"],tier:"t2",eff:"e2"},{title:"Publish completion time commitment on every service card",desc:"\"Done in 5 minutes\" or \"Allow 10 working days for processing\" — displayed as a promise, not a disclaimer. UAE\'s Basher service is advertised as 15 minutes and held to it. The commitment forces internal process re-engineering, not just digital wrapping of paper forms.",vtags:["All users", "Elderly", "Busy professionals"],tier:"t2",eff:"e2"},{title:"Step indicator and save-and-continue on all multi-step forms",desc:"\"Step 2 of 4 — Personal details\" at the top of every form screen. Save progress so mobile users do not lose work mid-journey. Reduces abandonment — users do not quit if they can see how far they have left.",vtags:["Elderly", "Cognitive", "Mobile users"],tier:"t2",eff:"e2"},{title:"Status tracking — \"Where is my application\" as a consistent UX pattern",desc:"Kuwait\'s current reality: each ministry has its own tracking page. A citizen with applications across PACI, MOI and MOH must check three separate systems. The fix is a single shared interface — one view for all active applications with clear status labels, estimated completion date, and a plain-language next step.",vtags:["All users", "Expats", "Elderly"],tier:"t1",eff:"e2"},{title:"Channel fallback: if a step cannot be done online, show phone, address, hours — upfront, not at the dead end",desc:"When a service requires a visit, show the office details on the service card — before the citizen starts the journey. No discovery of \"you must come in person\" only after completing an online form.",vtags:["Mobility impaired", "Elderly", "Rural users"],tier:"t2",eff:"e2"}]},{title:"Life event journeys — services grouped by situation, not ministry",sub:"Birth, business start, job loss, death — end-to-end, not siloed by department",osi:"SP",wcag:[],section:"sp",actions:[{title:"Create 6 life event bundles on the KGO homepage",desc:"Moving to Kuwait · Having a baby · Starting a business · Getting married · Caring for an elderly parent · Services for people of determination. Each bundle is a cross-ministry guided journey, not a link list. A citizen thinks about what is happening in their life — not which agency owns the form.",vtags:["All users", "Expats", "New parents", "Elderly carers"],tier:"t2",eff:"e2"},{title:"Rename all service categories to outcome language — not ministry codes",desc:"Replace: ePayment → Pay a bill or fine · Traffic → Driving and vehicles · MOI → Living in Kuwait · MOSAL → Work and employment. Labels match how citizens think, not how government is structured. No code change — nav copy and category labels only.",vtags:["All users", "Low digital literacy", "Elderly"],tier:"t2",eff:"e2"},{title:"Run a formal co-design session before redesigning any major service flow",desc:"12–15 participants covering: Kuwaiti citizen (elderly), expat worker, business owner, person with visual impairment, carer of elderly parent. Publish the session outputs and show how they influenced the design. UAE ran 7 workshops and 40+ citizen interactions before Usrati launched.",vtags:["All vulnerable groups", "Co-designers"],tier:"t2",eff:"e2"}]},{title:"Personalisation and pre-fill — logged-in users see their data, not a blank form",sub:"My KGO dashboard · role-based homepage · proxy access",osi:"SP",wcag:[],section:"sp",actions:[{title:"My KGO post-login dashboard — renewal reminders, active applications, last payment",desc:"After Civil ID authentication, users currently land on the generic homepage. Replace with a personalised dashboard: upcoming expirations colour-coded by urgency (red = 14 days, amber = 60 days), pending application statuses, recent payments, saved services.",vtags:["Elderly", "Expats tracking visas", "Carers"],tier:"t2",eff:"e2"},{title:"Role selector strip — different starting point for citizen, expat, business, visitor",desc:"Below the hero search bar: Kuwaiti citizen · Expat resident · Business owner · Visitor. Selecting a role filters the service shortlist and life event bundles shown. Store in a cookie for repeat visitors. Front-end filter only — no backend personalisation engine required initially.",vtags:["Expats", "Business owners", "Tourists"],tier:"t2",eff:"e2"},{title:"Delegated / proxy access — act on behalf of elderly or disabled family member",desc:"Proxy logs in with own Civil ID, selects the person they represent, sees a scoped service view. Amber top-bar confirms proxy mode. Every proxy action sends SMS confirmation to the represented person. Amber visual treatment ensures no confusion about whose services are being accessed.",vtags:["Elderly", "Severely disabled", "Hospitalised"],tier:"t2",eff:"e2"},{title:"\"Kuwait PASS\" — single digital identity accepted across all ministry services",desc:"Extend PACI Mobile ID to a unified auth token accepted by all government portals with no re-registration. UAE PASS is the benchmark — one login across every emirate and increasingly the private sector. Short term: ensure Mobile ID works on KGO web portal and top 5 ministry sites.",vtags:["All users", "Elderly", "Low digital literacy"],tier:"t2",eff:"e2"}]},{title:"Consultations — discoverable, time-bounded, closed-loop",sub:"The full lifecycle: open → accepting input → closed → results published",osi:"EPI",wcag:[],section:"epi",actions:[{title:"Consultation banner on homepage and all service pages — not buried in footer",desc:"A slim dismissible banner above the fold: \"Open consultation: [topic]. Closes [date]. Have your say →\". Rotates monthly. Not a pop-up or modal. Clear deadline visible before the citizen clicks. Plain-language prompt.",vtags:["All citizens"],tier:"t2",eff:"e2"},{title:"Consultation form — one question per screen, no login required",desc:"5-point Likert scale + optional free text (500 char max). Wizard mode: one question per screen for cognitive accessibility. Bilingual labels on every field. Completion shows a reference number and a live response counter (\"4,821 of 14,000 target responses\").",vtags:["Low literacy", "Cognitive", "Elderly", "Screen reader users"],tier:"t2",eff:"e2"},{title:"\"You said, we did\" — published outcomes at the same URL as the consultation",desc:"After a consultation closes: publish the number of responses, key themes raised, and what the government decided. Same URL — not a new page. Linked from the original consultation banner. This is the e-decision-making stage the UN scores and Kuwait currently has a score of zero for it.",vtags:["All citizens", "Civil society"],tier:"t2",eff:"e2"},{title:"Participation lifecycle — Open, Accepting input, Closed, Results",desc:"Every consultation must have a designed UI for all four states: Open (countdown + call to participate), Accepting input (wizard form, reference number on submit), Closed (under-review notice at the same URL), Results (published themes and government decision at the same URL). An empty participation page is worse than no page.",vtags:["All users"],tier:"t1",eff:"e2"}]},{title:"Contextual feedback — triggered post-completion, not mid-flow",sub:"Page satisfaction · service rating · improvement requests",osi:"EPI",wcag:[],section:"epi",actions:[{title:"Page satisfaction widget on every page — thumbs up/down, one click, no login",desc:"At the bottom of every service page and info page. Optional 1-line comment if the user clicks No. Aggregate scores per page published monthly. Wire into the Power BI monitoring dashboard. One afternoon of front-end work — the highest effort-to-impact ratio in this entire document.",vtags:["All users"],tier:"t2",eff:"e2"},{title:"Post-completion service rating — 1–3 questions, triggered after transaction",desc:"Triggered on the confirmation screen after a citizen completes a transaction. Maximum 3 questions. Never mid-flow. Never a standalone survey redirect. \"How easy was this? / Did you find what you needed? / How long did it take?\" Short enough that elderly and mobile users complete it.",vtags:["All users", "Mobile users"],tier:"t2",eff:"e2"},{title:"\"Sawt Kuwait\" — named participation platform: suggest, improve, request digitisation",desc:"A permanent nav link to a structured citizen-dialogue platform (Oman\'s Tajawob model). Three submission types: Report a problem · Improve a service · Request online access. Each gets a reference number, published SLA, and a public government response. Top-voted digitisation requests published as a running list.",vtags:["All citizens", "Civil society", "Business users"],tier:"t2",eff:"e2"},{title:"Live portal performance numbers on homepage — not marketing stats",desc:"Services available online · Monthly transactions · Citizen satisfaction % · Average issue resolution time. Saudi\'s my.gov.sa publishes operational accountability numbers, not marketing copy. Feed from Power BI monitoring dashboard. Update monthly. Publish underlying data as CSV in open data catalogue.",vtags:["All users", "Press", "UN assessors"],tier:"t2",eff:"e2"},{title:"Surface \"Innovate with us\" as a permanent nav link",desc:"Any existing CAIT innovation programme or ideathon listed permanently in the top navigation — not buried in a news article. If no programme exists, a simple \"Help us improve\" page with a named reviewing team and published outcomes of past suggestions is sufficient. The visibility in the nav is the scoring signal.",vtags:["Developers", "Civic tech"],tier:"t2",eff:"e2"}]},{title:"WCAG 2.1 AA — the specific criteria that matter most for this portal",sub:"Not optional. Accessibility is a constraint like mobile-first — shapes design from the start",osi:"TEC",wcag:[["1.4.3", "Text contrast \u2265 4.5:1 for body text, \u2265 3:1 for large text \u2014 on every surface including dark mode. Apply to all Arabic and English text."], ["1.4.4", "Text resizable to 200% without layout breakage. Use rem/clamp \u2014 never px for font sizes. Cairo and IBM Plex Sans both support variable scaling."], ["1.4.10", "Content reflows at 320px viewport width without horizontal scroll. Every page and service form must be tested at 320px before handoff."], ["1.4.12", "Text spacing overridable \u2014 no content or functionality lost when letter-spacing, word-spacing, line-height, or paragraph spacing are adjusted by the user."], ["2.4.7", "Focus indicators visible on all interactive elements. Never suppress :focus-visible. 3px solid gold outline is the KGO standard \u2014 visible on both light and dark backgrounds."], ["3.3.1/2", "Error identification + labels on every form input. Never bare \"invalid\". Error messages must name the field and say what is wrong: \"Your Civil ID must be 12 digits\". Announced to screen readers via aria-live=\"assertive\"."]],section:"acc",actions:[]},{title:"Typography — readability as the primary design criterion",sub:"Font choice, size, spacing and user controls that serve Arabic-first government content",osi:"TEC",wcag:[],section:"acc",actions:[{title:"Switch to Cairo (Arabic) + IBM Plex Sans (English) — both variable fonts",desc:"Cairo is designed for Arabic screen reading — better letterform distinction at small sizes, widely used across Gulf government portals. IBM Plex Sans is optimised for interfaces, not print. Both have variable-weight support — one font file, all weights. Replaces system fonts that render inconsistently across Windows/Mac/mobile.",vtags:["All users", "Dyslexia", "Low vision"],tier:"t2",eff:"e2"},{title:"Set minimum body text to 16px — Arabic at 1.75 line-height, English at 1.65",desc:"Arabic needs more line-height than English due to diacritics. Line length capped at 70 characters for Arabic, 80 for English. All sizes in rem — never px — so OS-level font scaling works for elderly and low-vision users. WCAG minimum is 16px for body text.",vtags:["Elderly", "Low vision", "Dyslexia"],tier:"t2",eff:"e2"},{title:"Reading mode toggle — larger text, wider line height, simplified layout",desc:"Opt-in reading mode: 18–20px body, 1.85 line-height, simplified single-column layout, increased paragraph spacing. Stored in localStorage — persists across pages. Documented in the accessibility statement as a named feature. The deck calls this out specifically as both a design and an institutional scoring lever.",vtags:["Elderly", "Dyslexia", "Cognitive", "Low vision"],tier:"t2",eff:"e2"}]},{title:"Inclusive pathways — explicit, tested routes for vulnerable groups",sub:"Not filtered through the main journey by default",osi:"SP",wcag:[],section:"sp",actions:[{title:"Persistent accessibility toolbar — 5 controls replacing the current single toggle",desc:"Replace \"Turn on more accessible mode\" (SharePoint legacy, increases font size only) with a sticky toolbar: A+ text size · High contrast · Dyslexia font (OpenDyslexic) · ReadSpeaker (already integrated, currently buried) · KSL video. All controls stored in localStorage. Appears on every page, every scroll position.",vtags:["Visual impairment", "Dyslexia", "Elderly", "Deaf / HoH"],tier:"t2",eff:"e2"},{title:"Kuwait Sign Language (KSL) visual library — a first-class section, not a toggle",desc:"Dedicated KSL Library page linked from the main nav and accessibility toolbar. Searchable by topic. 20–30 videos covering top-traffic services produced in partnership with Kuwait Deaf Society. A PiP video toggle on service pages synced to page scroll. Expand by 10 videos per quarter.",vtags:["Deaf / hard of hearing", "Low literacy"],tier:"t2",eff:"e2"},{title:"Kuwait Digital Accessibility Standard — WCAG compliance mandated by policy, not guideline",desc:"CAIT drafts and publishes a policy document mandating WCAG 2.1 AA for all government digital services, requiring a named Accessibility Lead per ministry, and setting an 18-month compliance roadmap. The policy itself is an IF score improvement — the UN checks that it exists as much as that it is implemented.",vtags:["All disability groups"],tier:"t2",eff:"e2"}]},{title:"Navigation and search — citizen language, task-based, voice-enabled",sub:"\"Marhaba\" welcome hero · natural language search · outcome-based nav labels",osi:"SP",wcag:[],section:"tec",actions:[{title:"\"Marhaba\" welcome hero — human language headline, not a service menu",desc:"مرحباً — كيف نقدر نساعدك اليوم؟ at minimum 36px Cairo Bold, above the search bar. Creates a reception-desk feeling. Citizens feel welcomed, not processed. Bilingual — Arabic headline, English subtitle. The search bar sits below, not above. CSS and content change only.",vtags:["All users", "First-time visitors", "Elderly"],tier:"t2",eff:"e2"},{title:"Natural language search with task-based results and voice input",desc:"Replace the tag filter (ePayment / Civil ID / Traffic chips) with a full-width search bar accepting Arabic and English. Dropdown auto-completes top 5 task-based results after 2 characters — \"Renew civil ID →\", \"Pay traffic fine →\". Microphone icon triggers Web Speech API. Arabic synonym dictionary for common variations.",vtags:["Low literacy", "Elderly", "Motor impairment", "Expats"],tier:"t2",eff:"e2"},{title:"Analytics-driven \"Most used this week\" — real data, not manual curation",desc:"Connect GA4/Jitsu event data to the homepage service grid. Replace manually curated \"New and Frequently Used\" with a data-driven top-6 updated every 7 days automatically. Ensures what citizens most need is what they see first — regardless of which ministry has lobbied for homepage placement.",vtags:["All users"],tier:"t2",eff:"e2"},{title:"Language toggle as first-class navigation — persistent top bar, not a settings dropdown",desc:"Language choice affects the entire journey — it is a navigation decision, not a preference setting. Persistent in the top bar at all times. Language switch maintains the user\'s current page — does not redirect to the homepage. Arabic version must have content parity with English — audit and flag any Arabic-missing pages.",vtags:["Expats", "Non-Arabic speakers", "Visitors"],tier:"t2",eff:"e2"},{title:"Salem AI chatbot on web portal — eligibility answers, not just link routing",desc:"Salem exists as a standalone app. Embed as a web widget. The critical UX upgrade: answer \"Am I eligible?\" with a real answer (\"Yes, you need your Civil ID number, it costs KWD 2, takes 5 minutes\"), not a link to the service page. Index full KGO service content into Salem\'s knowledge base. Supports Arabic/English mid-conversation switching and voice input.",vtags:["Low literacy", "Elderly", "Expats", "Cognitive"],tier:"t2",eff:"e2"},{title:"Mobile-first as a declared architectural principle — design at 375px first",desc:"CAIT formally declares mobile-first in the project charter. All new pages must pass mobile usability testing at 375px before approval. Apply responsive CSS overrides immediately to the top 20 services within the current SharePoint layer. The full platform migration must be architected mobile-first — not retrofitted after desktop. Kuwait mobile usage rate: 70%+.",vtags:["All mobile users", "Expat workers", "Young users"],tier:"t2",eff:"e2"}]},{title:"Kuwait Government Design System — shared language across all 30+ ministry sites",sub:"UAE DLS 2.0 as the model: tokens, components, accessibility rules, mandated use",osi:"TEC",wcag:[],section:"tec",actions:[{title:"Build and publish a Kuwait Government Design System",desc:"Colour tokens (Kuwait Navy, Gold, semantic colours) · Typography scale (Cairo + IBM Plex Sans) · Spacing system · Core components (service card, status badge, form input, button, notification banner, breadcrumb) · Accessibility rules (contrast minimums, tap target sizes, focus states) · RTL/LTR implementation guidance. Mandate its use for all new government digital services.",vtags:["All users", "All disability groups"],tier:"t2",eff:"e2"},{title:"Tag every design system component with its OSI dimension",desc:"Each component in the design system is documented with: which OSI dimension it serves, which WCAG criteria it satisfies, and which user research finding it addresses. Makes the rationale legible to UN evaluators and to client stakeholders. Accessibility props baked in — never optional.",vtags:["Design teams", "UN assessors"],tier:"t2",eff:"e2"}]},{title:"Plain language, content hierarchy and open data",sub:"Component patterns enforce structure · PDFs tracked as debt · open data as a scored feature",osi:"CP",wcag:[],section:"cp",actions:[{title:"Enforce consistent content hierarchy in every service card via component template",desc:"Bake this pattern into the service card component: title → what it does → who it is for → what you need → what happens next. Every service card follows this structure. Prevents bureaucratic drift. The component enforces plain language — copywriters cannot deviate from the structure.",vtags:["Low literacy", "Elderly", "Cognitive", "Expats"],tier:"t2",eff:"e2"},{title:"Error messages are content — specific, actionable, reviewed in design review",desc:"\"Your Civil ID must be 12 digits\" — never \"Invalid input\". Every error message reviewed as part of design review, not as a developer afterthought. Error text is bilingual. Error states use left-border + icon + text — never colour alone. Part of the design system component spec.",vtags:["Colour blind", "Screen reader users", "Low literacy"],tier:"t2",eff:"e2"},{title:"Open data catalogue — filterable card grid with machine-readable formats",desc:"Replace the current 2-PDF \"open data\" page with a proper catalogue. Dataset cards: ministry logo, title, last updated, format badge (CSV / JSON / API), direct download. Start with 5–8 flagship datasets (population, traffic, service usage, foreign trade). Filter by ministry or format. Publish underlying portal performance data as downloadable CSV.",vtags:["Researchers", "NGOs", "Journalists", "Businesses"],tier:"t2",eff:"e2"},{title:"PDF count tracked per sprint as a design debt metric",desc:"Count the PDFs on KGO. Track them in the backlog. Plan the migration to web-native forms. Tagged PDFs at minimum (screen-reader accessible), web forms as the goal. A PDF download is a service that has not been designed yet. The count going down is a measurable quality metric.",vtags:["Screen reader users", "Mobile users"],tier:"t2",eff:"e2"}]},{title:"Policy documents, accessibility statements and institutional visibility",sub:"Publish and link what we build — evaluators score what they can find",osi:"IF",wcag:[],section:"if",actions:[{title:"Publish WCAG 2.1 AA conformance statement — linked from every page footer",desc:"A one-page accessibility statement: what standard KGO conforms to, what the known gaps are, who to contact for accessibility support, and when the statement was last reviewed. Link from every page footer alongside privacy and terms. The statement\'s existence is scored independently of the implementation.",vtags:[],tier:"t2",eff:"e2"},{title:"Update privacy statement — data rights, DPO contact, legal basis",desc:"Current privacy page is generic boilerplate. Rewrite to include: what data is collected, legal basis for processing, retention periods, citizen rights (access / deletion / portability), DPO name and email, reference to Kuwait\'s personal data protection law. Link from every form and every service page — not just the footer.",vtags:[],tier:"t2",eff:"e2"},{title:"EGDI progress tracker — public dashboard showing OSI sub-index scores over time",desc:"A public-facing page with a line chart of Kuwait\'s EPI/SP/TEC/CP/IF scores per survey cycle, with a list of improvements made each year. GCC average shown as a dotted reference line. Estonia and UAE both publish this. Demonstrates institutional commitment to the UN. Doubles as internal CAIT accountability.",vtags:[],tier:"t2",eff:"e2"},{title:"Link Kuwait Digital Strategy prominently from About KGO page and footer",desc:"CAIT publishes strategy documents. The UN checks that they are findable on the portal. A \"Kuwait Digital Transformation Strategy\" link in the About KGO section and footer, linked directly to the document, is a content-only change that scores on IF.",vtags:[],tier:"t2",eff:"e2"},{title:"Publish user research with disabled users — linked from the accessibility statement",desc:"Document any user testing conducted with disabled users, elderly users or migrants. Publish as a short PDF or web page linked from the accessibility statement. The UN specifically checks whether user research with vulnerable groups has been conducted and is documented. Research done but not published does not score.",vtags:["Evidence for UN assessors"],tier:"t2",eff:"e2"}]}];
+var ROWS = [
+  {id:"f01",feat:"Life event bundles",osi:"SP",kw:"–",om:"✓",sa:"✓",ae:"✓",what:"Oman's gov.om groups services by life situation — not by ministry. Citizens see 'A new baby joins my family' or 'Step into the job market' instead of navigating departmental silos. Saudi does the same under 'Experiences'. UAE bundles business registration into a 15-minute guided flow.",kgo:"Create 6 life event bundles on the KGO homepage: Moving to Kuwait · Having a baby · Starting a business · Getting married · Caring for an elderly parent · Services for people of determination. Each bundle chains services from PACI, MOI, MOH, MOSAL into a single guided page. Content architecture work — no platform migration needed.",tier:"T1",effort:"Build needed"},
+  {id:"f02",feat:"Role-based homepage",osi:"SP",kw:"–",om:"~",sa:"✓",ae:"✓",what:"Saudi's my.gov.sa adapts the homepage based on selected user role — citizen, resident, business, visitor. Each role sees a different set of featured services and life event bundles. No user sees the full 6,000-service directory by default.",kgo:"Add a role selector strip below the hero search bar: Kuwaiti citizen · Expat resident · Business owner · Visitor. Front-end filter on the homepage service grid — store in a cookie for repeat visitors. No backend personalisation engine needed initially.",tier:"T2",effort:"Build needed"},
+  {id:"f03",feat:"Post-login personalised dashboard",osi:"SP",kw:"–",om:"~",sa:"✓",ae:"✓",what:"After authentication on Saudi and UAE portals, users see a personalised view: upcoming renewal reminders, pending application statuses, recent payments, pre-filled personal data.",kgo:"Build a My KGO dashboard shown after Civil ID login: renewal reminders colour-coded by urgency (red = 14 days, amber = 60 days), pending application status cards, last payment summary, saved services shortcut strip.",tier:"T2",effort:"Build needed"},
+  {id:"f04",feat:"Service status badge",osi:"SP",kw:"–",om:"✓",sa:"✓",ae:"✓",what:"All three benchmark portals show a status badge on every service listing — Fully online, Form only, or In-person required — before the citizen clicks. Kuwait's portal has no such indicator.",kgo:"Add a status badge to every service card. CSS + content change only — no backend required. Uses both colour and icon (not colour alone). Immediately removes the most common frustration on the KGO portal.",tier:"T1",effort:"Quick win"},
+  {id:"f05",feat:"Completion time commitment on service cards",osi:"SP",kw:"–",om:"~",sa:"~",ae:"✓",what:"UAE's Basher service is advertised as '15 minutes' — a commitment displayed on the service card. This forces the government to re-engineer the process to meet the promise.",kgo:"Audit top 20 services, measure actual user journey time, set a target, redesign the flow to meet it, then publish the commitment on the service card. Start with Civil ID renewal ('Done in 5 minutes').",tier:"T1",effort:"Build needed"},
+  {id:"f06",feat:"Application status tracking",osi:"SP",kw:"~",om:"✓",sa:"✓",ae:"✓",what:"Oman, Saudi and UAE all offer a unified tracking interface from the post-login dashboard. Kuwait has per-ministry status pages but no consistent pattern across agencies.",kgo:"Build a shared tracking component that accepts a reference number or Civil ID login and shows status, estimated completion date, and next step for any government application. Apply across at least the top 10 services.",tier:"T1",effort:"Build needed"},
+  {id:"f07",feat:"Unified digital identity (single login)",osi:"SP",kw:"~",om:"~",sa:"~",ae:"✓",what:"UAE PASS is a biometric-verified national identity accepted across every government service in every emirate. One login, no re-entering data. The foundational reason why UAE offers genuinely integrated services.",kgo:"Kuwait's Civil ID + PACI Mobile ID is the foundation. Short-term: ensure Mobile ID works on KGO web portal and the top 5 ministry sites. Long-term: mandate a unified auth token for all new government digital services.",tier:"T3",effort:"Strategic"},
+  {id:"f08",feat:"Welcome hero — human language first",osi:"SP",kw:"–",om:"✓",sa:"~",ae:"~",what:"Oman's homepage opens with 'Marhaba — how can we help you today?' in large Arabic type before any navigation or service listing. The tone is warm and bilingual. It creates a reception-desk feeling.",kgo:"Replace the KGO hero banner with a headline in Cairo Bold 36px minimum: مرحباً — كيف نقدر نساعدك اليوم؟ The search bar sits below the greeting. CSS and content change only.",tier:"T1",effort:"Quick win"},
+  {id:"f09",feat:"Natural language search + voice input",osi:"SP",kw:"–",om:"✓",sa:"✓",ae:"✓",what:"Oman, Saudi and UAE have natural-language search bars that accept Arabic or English queries and return task-based results. KGO currently has tag-filter chips which require the citizen to already know the ministry.",kgo:"Replace the tag-filter chips with a full-width search bar. Dropdown auto-completes top 5 task-based results after 2 characters. Add a microphone icon for voice input using Web Speech API.",tier:"T1",effort:"Build needed"},
+  {id:"f10",feat:"Outcome-based category labels",osi:"SP",kw:"–",om:"✓",sa:"✓",ae:"✓",what:"Saudi relabels every service category to match how citizens think, not how government is structured. 'Starting a business' not 'MOCI'. 'Travel and residency' not 'MOI'.",kgo:"Rename all KGO service categories: ePayment → Pay a bill or fine · Traffic → Driving and vehicles · Civil ID → Identity and civil status · MOSAL → Work and employment · MOH → Health. Label change only.",tier:"T1",effort:"Quick win"},
+  {id:"f11",feat:"Proxy / delegated access for carers",osi:"SP",kw:"–",om:"~",sa:"~",ae:"✓",what:"UAE allows a registered carer or legal proxy to access services on behalf of elderly or disabled citizens. Every proxy action is logged and an SMS is sent to the represented person.",kgo:"Proxy logs in with own Civil ID, selects the person they represent, sees a scoped service view. An amber top-bar confirms proxy mode. Every proxy action triggers SMS notification to the represented person.",tier:"T2",effort:"Strategic"},
+  {id:"f12",feat:"People of determination — first-class nav section",osi:"SP",kw:"–",om:"✓",sa:"✓",ae:"✓",what:"UAE has a named 'People of Determination' primary navigation section — not a toggle. It has its own landing page with relevant services, support resources, and a named contact team.",kgo:"Create a dedicated 'People of Determination' section in the KGO main navigation linked to a landing page listing all relevant services, the KSL library, assistive technology guidance, and the accessibility statement.",tier:"T2",effort:"Build needed"},
+  {id:"f13",feat:"Active web consultation with lifecycle states",osi:"EPI",kw:"–",om:"✓",sa:"✓",ae:"✓",what:"All three benchmark portals have properly designed active consultations — with a countdown timer, a response counter, and a designed state for each phase. Kuwait currently redirects participation to the Sahel app.",kgo:"Build 4 consultation UI states: Open (countdown + CTA) · Active (response counter + progress bar) · Closed (under review notice) · Results (published outcome with themes and government response).",tier:"T1",effort:"Build needed"},
+  {id:"f14",feat:"\"You said, we did\" — published outcomes",osi:"EPI",kw:"–",om:"✓",sa:"✓",ae:"✓",what:"After a consultation closes, all three benchmark portals publish how many responded, key themes raised, and what the government decided. Published at the same URL as the original consultation.",kgo:"Create the results state of every consultation at the same URL. Show: responses received, top 3 themes, government decision status (Under review / Policy updated / Noted with explanation). Kuwait is at zero for this stage.",tier:"T1",effort:"Quick win"},
+  {id:"f15",feat:"Page satisfaction widget on every page",osi:"EPI",kw:"–",om:"✓",sa:"✓",ae:"✓",what:"Oman's gov.om shows a thumbs-up / thumbs-down widget at the bottom of every page — one click, no registration. Aggregate scores feed a public satisfaction dashboard.",kgo:"Add a two-button satisfaction widget (Was this page useful? Yes / No) to every service page and info page. Wire aggregate scores to the Power BI dashboard. One afternoon of front-end work.",tier:"T1",effort:"Quick win"},
+  {id:"f16",feat:"Post-completion service rating",osi:"EPI",kw:"–",om:"~",sa:"✓",ae:"✓",what:"Saudi and UAE trigger a short rating form (1–3 questions) on the confirmation screen immediately after a citizen completes a transaction. Never mid-flow, never a redirect to a separate survey.",kgo:"On the confirmation screen after any completed transaction: How easy was this? / Did you find what you needed? / How long did it take? Maximum 3 questions. Results feed the service quality dashboard.",tier:"T1",effort:"Quick win"},
+  {id:"f17",feat:"Named citizen dialogue platform",osi:"EPI",kw:"–",om:"✓ Tajawob",sa:"✓",ae:"✓",what:"Oman's Tajawob is a permanent top-navigation item — a two-way tracked dialogue system where citizens submit suggestions and the government publishes responses publicly with SLAs.",kgo:"Create 'Sawt Kuwait' as a permanent nav link: Submit a suggestion · Report a problem · Request online access. Each submission gets a reference number, published SLA, and government response.",tier:"T2",effort:"Build needed"},
+  {id:"f18",feat:"Live portal performance numbers on homepage",osi:"EPI",kw:"–",om:"~",sa:"✓",ae:"✓",what:"Saudi's homepage shows live operational accountability numbers: total reports received, % fault reports, average resolution time, % resolved. Not marketing stats — real metrics.",kgo:"Add a 'Portal in numbers' strip on the KGO homepage: services available online · monthly transaction volume · citizen satisfaction % · average issue resolution time. Feed from Power BI.",tier:"T2",effort:"Build needed"},
+  {id:"f19",feat:"Civic innovation programme in nav",osi:"EPI",kw:"–",om:"✓ Govthon",sa:"~",ae:"✓",what:"Oman lists its Govthon civic hackathon challenge as a permanent top-navigation item — not buried in a news article. This signals the government actively invites citizens to improve digital services.",kgo:"Surface any existing CAIT innovation programme as a permanent nav link titled 'Innovate with us'. If no programme exists, create a 'Help us improve' page with a named reviewing team and published outcomes.",tier:"T2",effort:"Quick win"},
+  {id:"f20",feat:"Formal co-design before service redesigns",osi:"EPI",kw:"–",om:"~",sa:"~",ae:"✓",what:"UAE ran 7 structured workshops and 40+ citizen interactions before launching Usrati. Service blueprints are published publicly. Citizens participate as design partners, not test subjects.",kgo:"Before redesigning any major KGO service flow, run one structured co-design session with 12–15 participants: Kuwaiti citizen (elderly), expat worker, business owner, person with visual impairment, carer. Publish the outputs.",tier:"T2",effort:"Strategic"},
+  {id:"f21",feat:"Sign language video library",osi:"TEC",kw:"–",om:"✓",sa:"~",ae:"✓",what:"Oman has a dedicated sign language library page promoted in the homepage hero carousel and linked from the main navigation. A searchable library of sign-language explanations for government services.",kgo:"Partner with Kuwait Deaf Society to produce 20–30 Kuwait Sign Language (KSL) videos covering the top-traffic services. Create a dedicated KSL Library page with search by topic. Expand by 10 videos per quarter.",tier:"T3",effort:"Strategic"},
+  {id:"f22",feat:"AI assistant — eligibility answers not links",osi:"TEC",kw:"~ app only",om:"~",sa:"~",ae:"✓ U.Ask",what:"UAE's U.Ask is trained on the entire portal content and answers 'Am I eligible for X?' with a specific accurate answer. Kuwait's Salem chatbot exists as a mobile app only and routes to links rather than answering questions.",kgo:"Embed Salem on the KGO web portal as a floating widget. Index full service content into Salem's knowledge base. Fix the UX gap: 'Here is a link' → 'Yes, you are eligible, here is what you need, here is the form'.",tier:"T2",effort:"Strategic"},
+  {id:"f23",feat:"Persistent accessibility toolbar (5+ controls)",osi:"TEC",kw:"– single toggle",om:"✓",sa:"✓",ae:"✓",what:"All three benchmark portals have a persistent multi-control accessibility layer: text size, high contrast, dyslexia font, read-aloud. Kuwait's portal has a single legacy SharePoint link that only increases font size.",kgo:"Replace the single toggle with a sticky toolbar containing 5 controls: A+ text size · High contrast · Dyslexia font (OpenDyslexic) · ReadSpeaker (already integrated, currently buried) · KSL video.",tier:"T2",effort:"Quick win"},
+  {id:"f24",feat:"WCAG 2.1 AA confirmed conformance",osi:"TEC",kw:"–",om:"✓",sa:"✓",ae:"✓",what:"Oman, Saudi and UAE all publish a WCAG conformance statement and have undergone third-party accessibility audits. Kuwait's portal has no published conformance level.",kgo:"Commission a WCAG 2.1 AA audit of the top 20 KGO pages. Remediate critical failures. Publish a conformance statement on every page footer. This is a scored IF item as much as a TEC item.",tier:"T2",effort:"Build needed"},
+  {id:"f25",feat:"Mobile-first responsive design",osi:"TEC",kw:"– SharePoint 2013",om:"✓",sa:"✓",ae:"✓",what:"Kuwait's portal is built on SharePoint 2013. On a 375px viewport, users get a shrunk desktop page. Oman rebuilt on Next.js in 2023. Saudi and UAE have been mobile-first for years. Kuwait's mobile usage rate exceeds 70%.",kgo:"Short-term: apply a responsive CSS override layer to the top 20 service pages within the current SharePoint template. Long-term: platform migration architected mobile-first from day one — not retrofitted after desktop.",tier:"T3",effort:"Strategic"},
+  {id:"f26",feat:"Government design system — mandated",osi:"TEC",kw:"–",om:"~",sa:"~",ae:"✓ DLS 2.0",what:"UAE's DLS 2.0 (designsystem.gov.ae, launched May 2024) is mandated for all 100+ federal government sites. It includes colour tokens, Arabic+English typography, spacing, icon set, form patterns and accessibility rules.",kgo:"CAIT should build and publish a Kuwait Government Design System: KGO Navy + Gold colour tokens, Cairo + IBM Plex Sans typography scale, core components. Mandate its use for all new government digital services across all 30+ ministry sites.",tier:"T3",effort:"Strategic"},
+  {id:"f27",feat:"Published WCAG conformance statement",osi:"IF",kw:"–",om:"✓",sa:"✓",ae:"✓",what:"A WCAG conformance statement specifies which version of WCAG the site conforms to, at which level, what the known gaps are, and who to contact for accessibility support.",kgo:"Write and publish a WCAG 2.1 AA conformance statement. Link it from every page footer alongside Privacy and Terms. The statement's existence is scored as an IF item independently of whether full WCAG AA is achieved.",tier:"T2",effort:"Quick win"},
+  {id:"f28",feat:"Digital accessibility policy — mandated",osi:"IF",kw:"–",om:"~",sa:"~",ae:"✓ NDAP",what:"UAE published a National Digital Accessibility Policy with legal backing — mandating WCAG 2.1 and 2.2 AA for all government digital services, requiring a named Digital Accessibility Officer per entity.",kgo:"CAIT drafts and publishes a Kuwait Digital Accessibility Standard — policy document mandating WCAG 2.1 AA for all government digital services, requiring a named Accessibility Lead per ministry, and setting an 18-month compliance roadmap.",tier:"T2",effort:"Strategic"},
+  {id:"f29",feat:"EGDI / OSI progress tracker",osi:"IF",kw:"–",om:"~",sa:"✓",ae:"✓",what:"Saudi and UAE publish public-facing dashboards showing their EGDI/OSI score trends over time, with sub-index breakdowns and lists of improvements per survey cycle.",kgo:"Create a public 'KGO Progress' page with a line chart of Kuwait's EPI/SP/TEC/CP/IF scores per survey cycle, a list of improvements made each year, and GCC average as a dotted reference line.",tier:"T2",effort:"Build needed"},
+  {id:"f30",feat:"Updated privacy statement with DPO + data rights",osi:"IF",kw:"– boilerplate",om:"✓",sa:"✓",ae:"✓",what:"Kuwait's current privacy statement is generic 2010s boilerplate with no mention of data subject rights, no DPO contact, and no reference to Kuwait's personal data protection law.",kgo:"Rewrite the privacy statement to include: types of data collected, legal basis, retention periods, citizen rights (access/deletion/portability), DPO name and email, Kuwait personal data law reference.",tier:"T2",effort:"Quick win"},
+  {id:"f31",feat:"Digital strategy findable on portal",osi:"IF",kw:"~",om:"✓",sa:"✓",ae:"✓",what:"Kuwait's CAIT publishes strategy documents externally but they are not prominently linked from the KGO portal. All three benchmark portals have a clearly linked 'Digital Strategy' page in the navigation or footer.",kgo:"Add a 'Kuwait Digital Strategy' link in the KGO footer under About KGO and on the About page. Link directly to the CAIT strategy document. No new content needed — just a link from the right places.",tier:"T1",effort:"Quick win"},
+  {id:"f32",feat:"User research with disabled users — published",osi:"IF",kw:"–",om:"~",sa:"✓",ae:"✓",what:"Saudi and UAE publish documentation of user research conducted with disabled users, elderly users and migrants. The UN specifically checks whether user research with vulnerable groups has been conducted and is documented.",kgo:"Document any user testing conducted with disabled or elderly users and publish as a short PDF or web page linked from the accessibility statement. Research done but not published does not score.",tier:"T2",effort:"Quick win"},
+  {id:"f33",feat:"Open data catalogue — machine-readable",osi:"CP",kw:"– 2 PDFs",om:"~",sa:"✓",ae:"✓",what:"Kuwait's current open data page has two PDFs of GCC customs law. UAE scored #1 globally in Content Provision partly because it has structured, filterable, machine-readable datasets across all ministries.",kgo:"Create a proper open data catalogue page with filterable dataset cards. Start with 5–8 flagship datasets: population statistics, traffic violations, service usage data, foreign trade statistics, health facility directory.",tier:"T2",effort:"Quick win"},
+  {id:"f34",feat:"Full-text searchable legal corpus",osi:"CP",kw:"– PDFs only",om:"~",sa:"✓",ae:"✓",what:"Saudi and UAE convert laws from PDF to structured HTML with section anchors. Citizens can search across the full legal corpus, filter by ministry/year/status, and see amendment history.",kgo:"Convert the top 20 most-accessed laws to structured HTML with section anchors. Add a search bar. Display 'Last amended: [date]' prominently. Priority: Labour Law, Commercial Law, Traffic Law.",tier:"T3",effort:"Strategic"},
+  {id:"f35",feat:"Government directory with minister profiles",osi:"CP",kw:"~",om:"✓",sa:"✓",ae:"✓",what:"Oman, Saudi and UAE all have complete government directories with minister photos, portfolios, ministry website links and official contact channels. Kuwait's portal has a partial directory.",kgo:"Complete the Kuwait government directory with: photo, name, portfolio, ministry link, official contact channel for every minister and senior official. A card grid format — sortable by ministry.",tier:"T2",effort:"Quick win"},
+  {id:"f36",feat:"Arabic / English content parity",osi:"CP",kw:"– Arabic fewer pages",om:"✓",sa:"✓",ae:"✓",what:"Kuwait's Arabic portal has notably fewer service pages and less content than the English version. UN assessors evaluate both language versions and penalise discrepancy.",kgo:"Audit Arabic vs English service counts and content pages. Flag any Arabic-missing pages with a 'coming soon' placeholder. Prioritise completing the top 50 services in Arabic. Ensure RTL layout is correct throughout.",tier:"T2",effort:"Build needed"}
+];
+
+var MATRIX = {
+  donow:[
+    {key:"c0a0",label:"Service status badge on every listing"},
+    {key:"c0a4",label:"Channel fallback — office details before journey starts"},
+    {key:"c3a0",label:"Consultation banner on homepage"},
+    {key:"c3a1",label:"Consultation form — wizard mode, no login"},
+    {key:"c3a2",label:"“You said, we did” — published outcomes"},
+    {key:"c3a3",label:"Participation lifecycle — all 4 states designed"},
+    {key:"c4a0",label:"Page satisfaction widget on every page"},
+    {key:"c4a1",label:"Post-completion service rating"},
+    {key:"c8a0",label:"“Marhaba” welcome hero — Arabic first"},
+    {key:"c1a1",label:"Rename service categories to outcome language"},
+    {key:"c11a3",label:"Link Kuwait Digital Strategy from footer"},
+  ],
+  plan:[
+    {key:"c0a1",label:"Completion time commitment on service cards"},
+    {key:"c0a2",label:"Step indicator + save-and-continue on forms"},
+    {key:"c0a3",label:"Status tracking — “Where is my application”"},
+    {key:"c1a0",label:"6 life event bundles on the homepage"},
+    {key:"c2a0",label:"My KGO post-login dashboard"},
+    {key:"c4a2",label:"“Sawt Kuwait” citizen dialogue platform"},
+    {key:"c4a3",label:"Live portal performance numbers on homepage"},
+    {key:"c8a1",label:"Natural language search + voice input"},
+    {key:"c2a1",label:"Role selector strip — citizen / expat / business / visitor"},
+    {key:"c1a2",label:"Formal co-design session before service redesigns"},
+  ],
+  quick:[
+    {key:"c11a0",label:"Publish WCAG 2.1 AA conformance statement"},
+    {key:"c11a1",label:"Update privacy statement — DPO + data rights"},
+    {key:"c11a4",label:"Publish user research with disabled users"},
+    {key:"c6a0",label:"Switch to Cairo + IBM Plex Sans fonts"},
+    {key:"c7a0",label:"Persistent accessibility toolbar — 5 controls"},
+    {key:"c4a4",label:"“Innovate with us” as permanent nav link"},
+    {key:"c10a2",label:"Open data catalogue — 5 flagship datasets"},
+    {key:"c10a1",label:"Error messages — specific, actionable, bilingual"},
+    {key:"c11a2",label:"EGDI progress tracker — public dashboard"},
+  ],
+  depr:[
+    {key:"c8a4",label:"Salem AI chatbot — eligibility answers"},
+    {key:"c9a0",label:"Kuwait Government Design System"},
+    {key:"c2a2",label:"Proxy / delegated access for carers"},
+    {key:"c7a1",label:"KSL visual library — first-class section"},
+    {key:"c8a5",label:"Mobile-first platform migration"},
+    {key:"c2a3",label:"“Kuwait PASS” — unified digital identity"},
+    {key:"c10a3",label:"PDF count tracked per sprint"},
+  ]
+};
+
+var PILL_CLASS = {SP:'p-sp',EPI:'p-epi',IF:'p-if',TEC:'p-tec',CP:'p-cp'};
+var PILL_LABEL = {SP:'SP 45%',EPI:'EPI 35%',IF:'IF 10%',TEC:'TEC 5%',CP:'CP 5%'};
+var STRIPE_CLASS = {SP:'s-sp',EPI:'s-epi',IF:'s-if',TEC:'s-tec',CP:'s-cp'};
+var EFF_LABEL = {t1:'T1',t2:'T2',t3:'T3',e1:'Quick win',e2:'Build needed',e3:'Strategic'};
+
+function sectionFor(cat) {
+  var t=cat.title.toLowerCase(), o=cat.osi;
+  if(o==='EPI') return 'epi';
+  if(o==='CP')  return 'cp';
+  if(o==='IF')  return 'if';
+  if(o==='TEC'&&(t.indexOf('wcag')>=0||t.indexOf('typography')>=0||t.indexOf('inclusive')>=0)) return 'acc';
+  if(o==='TEC') return 'tec';
+  if(o==='SP'&&(t.indexOf('navigation')>=0||t.indexOf('design system')>=0)) return 'tec';
+  return 'sp';
+}
+
+function buildCats() {
+  CATS.forEach(function(cat,ci) {
+    var sec=sectionFor(cat);
+    var container=document.getElementById('cats-'+sec);
+    if(!container) return;
+    var catDiv=document.createElement('div');
+    catDiv.className='cat';
+    catDiv.id='cat-'+ci;
+    var stripe=STRIPE_CLASS[cat.osi]||'s-all';
+    var pillCls=PILL_CLASS[cat.osi]||'p-sp';
+    var pillLbl=PILL_LABEL[cat.osi]||cat.osi;
+    var actHtml='';
+    if(cat.actions&&cat.actions.length>0){
+      actHtml='<ul class="actions">';
+      cat.actions.forEach(function(act,ai){
+        var key='c'+ci+'a'+ai;
+        var vtHtml=act.vtags.map(function(v){return'<span class="vtag">'+v+'</span>';}).join('');
+        var tl=EFF_LABEL[act.tier]||'';
+        var el=EFF_LABEL[act.eff]||'';
+        actHtml+='<li class="action clickable" data-action="'+key+'"><span class="a-num">'+(ai<9?'0':'')+(ai+1)+'</span><div class="a-body"><div class="a-title">'+act.title+'</div><div class="a-desc">'+act.desc+'</div>'+(vtHtml?'<div class="vtags">'+vtHtml+'</div>':'')+'</div><div class="a-right">'+(act.tier?'<span class="'+act.tier+'">'+tl+'</span>':'')+(act.eff?'<span class="'+act.eff+'">'+el+'</span>':'')+'</div></li>';
+      });
+      actHtml+='</ul>';
+    }
+    var wcagHtml='';
+    if(cat.wcag&&cat.wcag.length>0){
+      wcagHtml='<div class="wcag-list">';
+      cat.wcag.forEach(function(w){wcagHtml+='<div class="wcag-row"><span class="wcag-id">'+w[0]+'</span><span class="wcag-txt">'+w[1]+'</span></div>';});
+      wcagHtml+='</div>';
+    }
+    catDiv.innerHTML='<div class="cat-hd" data-cat="'+ci+'"><div class="stripe '+stripe+'"></div><div class="cat-hd-inner"><div class="cat-hd-title">'+cat.title+'</div><div class="cat-hd-sub">'+cat.sub+'</div></div><div class="cat-hd-right"><span class="pill '+pillCls+'">'+pillLbl+'</span><span class="arrow">▾</span></div></div><div class="cat-body">'+wcagHtml+actHtml+'</div>';
+    container.appendChild(catDiv);
+  });
+}
+
+function buildMatrix() {
+  Object.keys(MATRIX).forEach(function(q) {
+    var container=document.getElementById('matrix-'+q);
+    if(!container) return;
+    MATRIX[q].forEach(function(item) {
+      var el=document.createElement('div');
+      el.className='mc-item clickable';
+      el.setAttribute('data-action',item.key);
+      el.innerHTML='<span class="mc-dot"></span>'+item.label;
+      container.appendChild(el);
+    });
+  });
+}
+
+var overlay=document.getElementById('overlay');
+var drawer=document.getElementById('drawer');
+var closeBtn=document.getElementById('drawer-close');
+
+function openActionDrawer(key) {
+  var d=ACTIONS[key];
+  if(!d) return;
+  var pc=PILL_CLASS[d.osi]||'p-sp';
+  var tl=EFF_LABEL[d.tier]||'';
+  var el=EFF_LABEL[d.eff]||'';
+  var vtHtml=d.vtags.map(function(v){return'<span class="vtag">'+v+'</span>';}).join('');
+  document.getElementById('drawer-pill').innerHTML='<span class="pill '+pc+'">'+d.osi+'</span>';
+  document.getElementById('drawer-title').textContent=d.title;
+  document.getElementById('drawer-body').innerHTML=
+    '<div class="d-lbl">What it is</div><div class="d-text">'+d.desc+'</div>'+
+    (d.kgo?'<div class="d-lbl kw">KGO action</div><div class="d-kgo">'+d.kgo+'</div>':'')+
+    (vtHtml?'<div class="d-lbl">Serves</div><div class="d-vtags">'+vtHtml+'</div>':'')+
+    '<div class="d-meta">'+(d.tier?'<span class="'+d.tier+'">'+tl+'</span>':'')+(d.eff?'<span class="'+d.eff+'">'+el+'</span>':'')+'</div>';
+  overlay.classList.add('on');
+  drawer.classList.add('on');
+}
+
+function openRowDrawer(id) {
+  var r=null;
+  for(var i=0;i<ROWS.length;i++){if(ROWS[i].id===id){r=ROWS[i];break;}}
+  if(!r) return;
+  var pc=PILL_CLASS[r.osi]||'p-sp';
+  var tc=r.tier==='T1'?'t1':r.tier==='T2'?'t2':'t3';
+  var ec=r.effort==='Quick win'?'e1':r.effort==='Build needed'?'e2':'e3';
+  document.getElementById('drawer-pill').innerHTML='<span class="pill '+pc+'">'+r.osi+'</span>';
+  document.getElementById('drawer-title').textContent=r.feat;
+  document.getElementById('drawer-body').innerHTML=
+    '<div class="d-lbl">What the benchmark portals do</div><div class="d-text">'+r.what+'</div>'+
+    '<div class="d-lbl kw">KGO action</div><div class="d-kgo">'+r.kgo+'</div>'+
+    '<div class="d-meta"><span class="'+tc+'">'+r.tier+'</span><span class="'+ec+'">'+r.effort+'</span></div>';
+  overlay.classList.add('on');
+  drawer.classList.add('on');
+}
+
+function closeDrawer() {
+  overlay.classList.remove('on');
+  drawer.classList.remove('on');
+}
+
+overlay.addEventListener('click',closeDrawer);
+closeBtn.addEventListener('click',closeDrawer);
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDrawer();});
+
+document.querySelectorAll('.tab').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var t=this.getAttribute('data-target');
+    document.querySelectorAll('.tab').forEach(function(b){b.classList.remove('on');});
+    document.querySelectorAll('.view').forEach(function(v){v.classList.remove('on');});
+    this.classList.add('on');
+    document.getElementById('view-'+t).classList.add('on');
+  });
+});
+
+document.addEventListener('click',function(e){
+  var hd=e.target.closest('.cat-hd');
+  if(hd){hd.parentElement.classList.toggle('open');return;}
+  var act=e.target.closest('.action.clickable,.mc-item.clickable');
+  if(act){openActionDrawer(act.getAttribute('data-action'));return;}
+  var row=e.target.closest('tr[data-id]');
+  if(row){openRowDrawer(row.getAttribute('data-id'));return;}
+});
+
+function cellClass(v){return v==='✓'||v.indexOf('✓')===0?'yes':v==='–'||v.indexOf('–')===0?'no':'par';}
+function pillHtml(o){return'<span class="pill '+(PILL_CLASS[o]||'p-sp')+'">'+o+'</span>';}
+
+var tbody=document.getElementById('compare-body');
+if(tbody){
+  ROWS.forEach(function(r){
+    var tr=document.createElement('tr');
+    tr.className='clickable';
+    tr.setAttribute('data-id',r.id);
+    tr.innerHTML='<td>'+r.feat+'</td><td>'+pillHtml(r.osi)+'</td><td class="'+cellClass(r.kw)+'">'+r.kw+'</td><td class="'+cellClass(r.om)+'">'+r.om+'</td><td class="'+cellClass(r.sa)+'">'+r.sa+'</td><td class="'+cellClass(r.ae)+'">'+r.ae+'</td><td class="arr">›</td>';
+    tbody.appendChild(tr);
+  });
+}
+
+buildCats();
+buildMatrix();
+document.querySelectorAll('.cats').forEach(function(sec){
+  var first=sec.querySelector('.cat');
+  if(first) first.classList.add('open');
+});
+</script>
+</body>
+</html>
